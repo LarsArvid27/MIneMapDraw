@@ -203,7 +203,7 @@ for(const i of['ver','width','reach'])$(i).onchange=()=>{ui();if($('b'+brush).di
 
 // ---- workers -------------------------------------------------------------
 function workerMain(){
- let e,mc=-1,on=false,bar=0,base,run=0;const GOLD=0x9e3779b97f4a7c15n,M64=(1n<<64n)-1n,N=1024,no=()=>0;
+ let e,mc=-1,on=false,bar=0,base,run=0;const GOLD=0x9e3779b97f4a7c15n,M64=(1n<<64n)-1n,no=()=>0;let N=4096;
  const lo=s=>Number(s&0xffffffffn)|0,hi=s=>Number(s>>32n&0xffffffffn)|0;
  const ready=WebAssembly.instantiate(Uint8Array.from(atob(ENGINE),c=>c.charCodeAt(0)),{wasi_snapshot_preview1:{fd_close:no,fd_fdstat_get:no,fd_seek:no,fd_write:no,proc_exit(){throw Error('engine stopped')}}}).then(r=>{e=r.instance.exports;e._initialize()});
  const ch=new MessageChannel();ch.port1.onmessage=()=>guard(step);
@@ -212,7 +212,7 @@ function workerMain(){
   const i=new Int32Array(e.memory.buffer,e.resPtr(),k*8),f=new Float32Array(e.memory.buffer,e.resPtr(),k*8),out=[];
   for(let j=0;j<k;j++){const o=j*8;if(f[o+4]>bar)out.push({seed:BigInt.asIntN(64,(BigInt(i[o+1]>>>0)<<32n)|BigInt(i[o]>>>0)).toString(),x:i[o+2],z:i[o+3],s:f[o+4],shape:f[o+5],bio:f[o+6]})}
   postMessage({t:'step',n:N,out,run});ch.port2.postMessage(0)}
- const use=v=>{if(v!==mc){e.setup(v);mc=v}};
+ const use=v=>{if(v!==mc){e.setup(v);mc=v;N=v>21?4096:1024}}; // 1.17 and older are slower per seed
  onmessage=async({data:d})=>{try{await ready}catch(x){postMessage({t:'error',m:String(x.message||x)});return}guard(()=>{
   if(d.t==='go'){use(d.mc);new Uint8Array(e.memory.buffer,e.targetPtr(),6400).set(d.grid);e.setTarget(d.w,d.m);
    const r=crypto.getRandomValues(new Uint32Array(2));base=(BigInt(r[0])<<32n)|BigInt(r[1]);bar=d.bar;run=d.run;const was=on;on=true;if(!was)ch.port2.postMessage(0)}
@@ -220,7 +220,7 @@ function workerMain(){
   if(d.t==='map'){const keep=mc;use(d.mc);const s=BigInt.asUintN(64,BigInt(d.seed));e.render(lo(s),hi(s),d.x,d.z,d.w,d.n);
    postMessage({t:'map',key:d.key,px:new Uint8Array(e.memory.buffer,e.imgPtr(),d.n*d.n).slice()});if(on&&keep!==mc&&keep>=0)use(keep)}})};
 }
-let pool=[],maps={},run=0,mapper=null,lock=null;const N=256,KEEP=12,wait=new Set(),failed=new Set();
+let pool=[],maps={},run=0,mapper=null,lock=null;const N=256,KEEP=12;let busy=null; // the one map being drawn right now
 function spawn(){const u=URL.createObjectURL(new Blob(['const ENGINE="',window.ENGINE,'";(',workerMain.toString(),')()'],{type:'text/javascript'}));
  const w=new Worker(u);w.onmessage=onMsg;w.onerror=()=>fail('noStart');return w}
 function fail(...m){stop();say(...m)}
@@ -231,7 +231,7 @@ const span=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':fmt(Math.ro
 let said1=null;function say(...a){said1=a;$('stat').textContent=a.length?t(...a.map(v=>typeof v==='function'?v():v)):''}
 function onMsg({data:d}){
  if(d.t==='error')return fail('broke',d.m);
- if(d.t==='map'){maps[d.key]=d.px;wait.delete(d.key);drawMap(d.key);return}
+ if(d.t==='map'){busy=null;if(results.some(r=>key(r)===d.key)){maps[d.key]=d.px;drawMap(d.key)}nextMap();return}
  if(d.run!==run||!searching)return;
  const now=performance.now(),dt=Math.min(2000,now-tick)/1e3;tick=now;leg+=dt;spent+=dt;count+=d.n;legN+=d.n; // a sleeping computer does not count
  if(now-said>250){said=now;say('count',()=>fmt(count),()=>span(spent),()=>fmt(Math.round(legN/Math.max(leg,.5)/100)*100),()=>limit?span(Math.max(0,limit-leg)):'');
@@ -245,7 +245,7 @@ let timer=0;function later(){if(!timer)timer=setTimeout(()=>{timer=0;list();save
 function start(){
  if(!grid.some(c=>c)){say('empty');return}
  if(!window.ENGINE){say('noEngine');return}
- if(!pool.length)pool=Array.from({length:Math.max(1,Math.min(8,(navigator.hardwareConcurrency||4)-1))},spawn);
+ if(!pool.length)pool=Array.from({length:Math.max(1,Math.min(64,(navigator.hardwareConcurrency||4)-1))},spawn);
  const go=canResume();searching=true;if(!go){results=[];count=0;spent=0;sig=mark2()}
  goal();leg=legN=said=0;tick=performance.now();run++;list();$('bar').hidden=false;$('bar').classList.toggle('open',!limit);$('bar').firstChild.style.width='';$('fresh').hidden=true;
  if(deep)navigator.wakeLock?.request('screen').then(l=>{if(searching)lock=l;else l.release()}).catch(()=>{});
@@ -261,7 +261,9 @@ function list(){
  $('none').hidden=results.length>0;
  $('list').innerHTML=results.map(r=>`<article><canvas width="${N}" height="${N}" data-k="${key(r)}" role="img" aria-label="${t('mapOf')} ${r.seed}"></canvas><div class="num">${r.seed}</div><p>${t('shape')} ${pc(r.shape)}${r.bio>=0?` · ${t('bio')} ${pc(r.bio)}`:''}</p><div class="acts"><button data-copy="${r.seed}">${t('copy')}</button></div><details data-d="${r.seed}"${open.has(r.seed)?' open':''}><summary>${t('details')}</summary><p>${t('centre',fmt(r.x),fmt(r.z))}</p><div class="acts"><button data-copy="/tp @s ${r.x} 150 ${r.z}">${t('tp')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.chunkbase.com/apps/seed-map#seed=${r.seed}&dimension=overworld&x=${r.x}&z=${r.z}">Chunkbase</a></div></details></article>`).join('');
  const live=new Set(results.map(key));for(const k in maps)if(!live.has(k))delete maps[k];
- for(const r of results){const k=key(r);if(maps[k])drawMap(k);else if(!wait.has(k)&&window.ENGINE){wait.add(k);(mapper??=spawn()).postMessage({t:'map',key:k,seed:r.seed,x:r.x,z:r.z,w:r.w,n:N,mc:r.mc})}}}
+ Object.keys(maps).forEach(drawMap);nextMap()}
+// results change fast early on, so only ever ask for one map, the best one still missing
+function nextMap(){if(busy||!window.ENGINE)return;const r=results.find(r=>!maps[key(r)]);if(!r)return;busy=key(r);(mapper??=spawn()).postMessage({t:'map',key:busy,seed:r.seed,x:r.x,z:r.z,w:r.w,n:N,mc:r.mc})}
 const sketch=document.createElement('canvas');sketch.width=sketch.height=G;
 function drawMap(k){const c=[...$('list').querySelectorAll('canvas')].find(c=>c.dataset.k===k),p=maps[k];if(!c||!p)return;const x=c.getContext('2d'),im=x.createImageData(N,N);
  for(let i=0;i<N*N;i++){const q=bioRGB[p[i]]||[150,140,110];im.data.set(q,i*4);im.data[i*4+3]=255}x.putImageData(im,0,0);

@@ -24,6 +24,7 @@ The site is plain files, with no build step.
 | `fonts.css` | The font, embedded |
 | `engine/engine.c` | Source of the search engine |
 | `engine/build.sh` | Rebuilds `engine.js` after changing `engine.c` |
+| `engine/test.mjs` | Checks the engine for every Minecraft version: `node engine/test.mjs` |
 
 ## Credits
 
