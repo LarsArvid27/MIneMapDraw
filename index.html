@@ -1,136 +1,146 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Draw a seed</title>
-<meta name="claude:search" content="Minecraft seed finder where you paint a rough world map with ocean and biome brushes, and it searches seeds in the browser for the closest match, quickly or in a deep search lasting hours. Blocky landscape header, a framed map to paint on, textured biome brushes and a gallery of matching worlds. Also: biome finder, map to seed, seed search by drawing.">
+<meta name="description" content="Paint a rough Minecraft world map and find real seeds that look like it. In English and Spanish.">
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="fonts.css">
 <style>
-:root{color-scheme:dark;--dirt:#4b3524;--soil:#38271a;--slate:#24252b;--stone:#3a3c45;--ink:#fff;--soft:#eadfd3;--gold:#ffd84a;--grass:#62a83a}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--ink:light-dark(#1a1c1f,#f2f3f4);--soft:light-dark(#5b6068,#a4a9b1);--well:light-dark(#eef0f2,#25282d);--go:#2f7d32}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--dirt);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,button{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0;font-family:"Pixelify Sans",Rubik,system-ui,sans-serif}
-h1{font-size:clamp(34px,5.4vw,58px);line-height:1;margin:0;font-weight:700}
-h2{font-size:34px;line-height:1.1;margin:0}h3{font-size:22px;line-height:1.1;margin:0 0 10px}
-p{margin:0;color:var(--soft);max-width:65ch}
-.wrap{max-width:1240px;margin:auto;padding:28px max(4vw,16px)}
-button,select,input{font-size:16px;color:inherit}
-/* carved block look: light from the top left */
-button,.btn{min-height:44px;border:0;background:var(--stone);padding:8px 14px;cursor:pointer;font-weight:500;box-shadow:inset 3px 3px 0 #ffffff2e,inset -3px -3px 0 #0000004d}
-button:hover,.btn:hover{filter:brightness(1.2)}button:active{box-shadow:inset 3px 3px 0 #0000004d,inset -3px -3px 0 #ffffff1f}
-button:disabled{opacity:.38;cursor:not-allowed;filter:none}
-button[aria-pressed=true]{background:var(--gold);color:#241a10}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-label{display:block;color:var(--soft);font-size:15px}
-select{display:block;width:100%;min-height:44px;margin-top:4px;background:var(--soil);border:0;padding:8px 10px;box-shadow:inset 3px 3px 0 #00000059,inset -3px -3px 0 #ffffff14}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:20px max(4vw,16px)}
+h1{font-size:22px;font-weight:600;margin:0}h2{font-size:22px;font-weight:600;margin:0}
+p{margin:0;color:var(--soft)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;background:var(--well);padding:8px 14px;cursor:pointer}
+button:hover{filter:brightness(.95)}button:disabled{opacity:.4;cursor:not-allowed;filter:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+label{display:block;color:var(--soft);font-size:14px}
+select{display:block;width:100%;min-height:44px;margin-top:4px;background:var(--well);color:var(--ink);border:0;border-radius:8px;padding:8px 10px;font-size:16px}
 canvas{image-rendering:pixelated;display:block}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-header{position:relative;height:clamp(330px,30vw,360px);background:#8fd0f7;overflow:hidden}
-#scene{position:absolute;inset:0;width:100%;height:100%}
-header .wrap{position:relative;padding-top:clamp(22px,3vw,38px);color:#10283d}
-header p{color:#10283d;font-size:17px;margin-top:10px;max-width:44ch;font-weight:500}
-</style>
-<header><canvas id="scene" aria-hidden="true"></canvas><div class="wrap"><h1>Draw a world,<br>find its seed</h1><p>Paint where you want oceans and biomes. Leave a spot empty if you don't mind what goes there.</p></div></header>
-<style>
-#top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px clamp(24px,3.4vw,48px);align-items:start;padding-top:26px}
-#frame{background:#8a6238;padding:14px;box-shadow:inset 4px 4px 0 #b98a55,inset -4px -4px 0 #5a3c1f,0 10px 0 #0000002e}
-#pad{position:relative;aspect-ratio:1;background:var(--slate);overflow:hidden;box-shadow:0 0 0 4px #4a3018}
+.seg{display:flex;background:var(--well);border-radius:8px;padding:3px}
+.seg button{flex:1;min-height:38px;border-radius:6px;background:none;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:500}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:0}
+#lang button{min-width:48px;min-height:38px;padding:6px 10px;font-size:15px}
+#top{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px 36px;align-items:start}
+#intro{grid-column:1/-1}
+#pad{position:relative;aspect-ratio:1;background:var(--well);border-radius:8px;overflow:hidden}
 #draw{width:100%;height:100%;touch-action:none;cursor:crosshair}
-#ring{position:absolute;pointer-events:none;border:2px solid #fff;box-shadow:0 0 0 2px #0009;border-radius:50%;translate:-50% -50%}
-#zero{position:absolute;left:50%;top:50%;translate:-50% -50%;width:18px;height:18px;pointer-events:none;background:linear-gradient(#fff,#fff) 50%/2px 100% no-repeat,linear-gradient(#fff,#fff) 50%/100% 2px no-repeat;mix-blend-mode:difference}
-#span{position:absolute;right:8px;bottom:8px;background:#000a;padding:2px 10px;font-size:14px;pointer-events:none}
-#tools{margin-top:22px;gap:8px 10px}
-#size-l{flex:1 1 230px;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}
-#size-o{color:#fff;text-align:right}
-#size{grid-column:1/-1;width:100%;height:32px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
-#size::-webkit-slider-runnable-track{height:12px;background:linear-gradient(var(--gold),var(--gold)) 0/var(--p,30%) 100% no-repeat,var(--soil);box-shadow:inset 2px 2px 0 #0005}
-#size::-moz-range-track{height:12px;background:linear-gradient(var(--gold),var(--gold)) 0/var(--p,30%) 100% no-repeat,var(--soil)}
-#size::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;margin-top:-9px;background:#e9e9ec;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #8b8d96}
-#size::-moz-range-thumb{width:22px;height:30px;border:0;border-radius:0;background:#e9e9ec;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #8b8d96}
-#side{display:grid;gap:24px}
-#brushes{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
-#brushes button{display:grid;gap:5px;padding:0 0 6px;font:500 13px/1.1 Rubik,system-ui,sans-serif;background:none;box-shadow:none;align-content:start;justify-items:center;text-align:center;color:var(--soft)}
-#brushes canvas{width:100%;height:46px;box-shadow:inset 0 0 0 9px red;outline:3px solid #0004;outline-offset:-3px}
-#brushes button[aria-pressed=true]{color:#fff;font-weight:700}
-#brushes button[aria-pressed=true] canvas{outline:4px solid var(--gold);outline-offset:0}
-#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#hunt{background:var(--soil);padding:16px;display:grid;gap:12px;box-shadow:inset 3px 3px 0 #0003,inset -3px -3px 0 #ffffff12}
-#hunt h3{margin:0}
-#mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#mode button{font-size:19px}
-#go{background:var(--grass);font-size:26px;font-weight:700;width:100%;min-height:62px;text-shadow:0 2px 0 #0006}
-#go.on{background:#b5402f}
-#bar{height:14px;background:#0006;box-shadow:inset 2px 2px 0 #0005}#bar i{display:block;height:100%;width:0;background:var(--gold)}
-#bar.open i{width:100%;background:repeating-linear-gradient(90deg,var(--gold) 0 12px,#d9ae1f 12px 24px)}
-@media(max-width:700px){#top{grid-template-columns:minmax(0,1fr)}#frame{padding:10px}}
-</style>
+#ring{position:absolute;pointer-events:none;border:2px solid #fff;box-shadow:0 0 0 1px #0008;border-radius:50%;translate:-50% -50%}
+#tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+#size-l{flex:1 1 200px;display:flex;gap:12px;align-items:center;white-space:nowrap}
+#size{flex:1;accent-color:var(--go);height:44px;margin:0}
+#fill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#side{display:grid;gap:20px}
+#brushes{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
+#brushes button{display:flex;align-items:center;gap:9px;min-height:40px;padding:4px 7px;background:none;font-size:15px;line-height:1.15;text-align:left}
+#brushes i{width:22px;height:22px;flex:none;border-radius:5px;box-shadow:inset 0 0 0 1px #0002}
+#brushes button[aria-pressed=true]{background:var(--well);font-weight:600;box-shadow:inset 0 0 0 2px var(--ink)}
+#hunt{display:grid;gap:10px}
+#go{background:var(--go);color:#fff;font-size:18px;font-weight:600;min-height:54px}#go.on{background:#b3382c}
+#bar{height:6px;border-radius:3px;background:var(--well);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--go)}#bar.open i{width:100%;opacity:.5}
+#stat,#about{font-size:14px}#stat:empty{display:none}
+#fresh{background:none;color:var(--soft);text-decoration:underline}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;rotate:45deg;margin-top:-4px}details[open]>summary::after{rotate:225deg;margin-top:4px}
+#opts div{display:grid;gap:12px;padding-top:4px}
+#found{border-top:1px solid var(--well)}#found .wrap{padding-block:28px}
+#head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:16px}
+#head label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}#head input{width:20px;height:20px;accent-color:var(--go)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:28px 20px}
+#list canvas{width:100%;aspect-ratio:1;background:var(--well);border-radius:8px}
+.num{font-weight:600;margin-top:10px;overflow-wrap:anywhere}
+#list p,#list summary{font-size:14px}#list summary{color:var(--soft)}
+#list .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;background:var(--well);color:var(--ink);padding:8px 14px;text-decoration:none}
+#list .btn,#list button{font-size:14px}
+footer p{font-size:14px;max-width:75ch;margin-bottom:6px}footer a{color:inherit}
+@media(max-width:780px){#top{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="wrap"><h1 data-i="title"></h1><div id="lang" class="seg" role="group" aria-label="Language / Idioma"><button data-l="en" lang="en" aria-label="English">EN</button><button data-l="es" lang="es" aria-label="Español">ES</button></div></div></header>
 <main><section id="top" class="wrap">
+<p id="intro" data-i="intro"></p>
 <div>
- <div id="frame"><div id="pad"><canvas id="draw" width="80" height="80" aria-label="Drawing area, north is up"></canvas><div id="zero"></div><div id="ring" hidden></div><div id="span"></div></div></div>
- <div id="tools" class="row">
-  <label id="size-l" for="size"><span>Brush size</span><output id="size-o" for="size"></output><input id="size" type="range" min="1" max="30" step="1" value="8"></label>
-  <button id="fill" aria-pressed="false">Fill area</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="clear">Clear</button>
+ <div id="pad"><canvas id="draw" width="80" height="80"></canvas><div id="ring" hidden></div></div>
+ <div id="tools">
+  <label id="size-l" for="size"><span data-i="size"></span><input id="size" type="range" min="1" max="30" step="1" value="8"></label>
+  <button id="fill" aria-pressed="false" data-i="fill"></button><button id="undo" data-i="undo"></button><button id="redo" data-i="redo"></button><button id="clear" data-i="clear"></button>
  </div>
 </div>
 <div id="side">
- <div><h3>Pick a biome</h3><div id="brushes" role="group" aria-label="Brush"></div></div>
- <div id="opts">
-  <label>Start from a shape<select id="preset"><option value="">Choose one</option><option value="island">Island, four climates</option><option value="twins">Two continents</option><option value="lake">Inland sea</option><option value="isles">Archipelago</option><option value="split">Snow to desert</option></select></label>
-  <label>Minecraft Java version<select id="ver"></select></label>
-  <label>Map width<select id="width"><option value="1536">1,500 blocks</option><option value="2560">2,500 blocks</option><option value="4096">4,000 blocks</option><option value="6400">6,400 blocks</option><option value="10240">10,000 blocks</option></select></label>
-  <label>Where it can be<select id="reach"><option value="0">Exactly at 0, 0</option><option value="2">Close to 0, 0</option><option value="12">Further out, better</option></select></label>
- </div>
+ <div id="brushes" role="group"></div>
  <div id="hunt">
-  <div id="mode" role="group" aria-label="Search length"><button id="quick">Quick search</button><button id="deep">Deep search</button></div>
+  <div id="mode" class="seg" role="group"><button id="quick" data-i="quick"></button><button id="deep" data-i="deep"></button></div>
+  <label id="long-l"><span data-i="long"></span><select id="long"><option value="600"></option><option value="1800"></option><option value="3600"></option><option value="10800"></option><option value="28800"></option><option value="0"></option></select></label>
   <p id="about"></p>
-  <label id="long-l">Search for<select id="long"><option value="600">10 minutes</option><option value="1800">30 minutes</option><option value="3600">1 hour</option><option value="10800">3 hours</option><option value="28800">8 hours, overnight</option><option value="0">Until I stop it</option></select></label>
-  <button id="go">Find seeds</button>
+  <button id="go"></button>
   <div id="bar" hidden><i></i></div>
   <p id="stat" role="status"></p>
-  <button id="fresh" hidden>Start over</button>
+  <button id="fresh" hidden data-i="fresh"></button>
  </div>
+ <details id="opts"><summary data-i="options"></summary><div>
+  <label><span data-i="preset"></span><select id="preset"><option value=""></option><option value="island"></option><option value="twins"></option><option value="lake"></option><option value="isles"></option><option value="split"></option></select></label>
+  <label><span data-i="version"></span><select id="ver"></select></label>
+  <label><span data-i="width"></span><select id="width"><option value="1536"></option><option value="2560"></option><option value="4096"></option><option value="6400"></option><option value="10240"></option></select></label>
+  <label><span data-i="reach"></span><select id="reach"><option value="0"></option><option value="2"></option><option value="12"></option></select></label>
+ </div></details>
 </div>
 </section></main>
-<style>
-#found{background:var(--slate)}
-#head{justify-content:space-between;margin-bottom:18px}
-#head label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px}
-#head input{width:24px;height:24px;accent-color:var(--gold)}
-#list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px}
-#list canvas{width:100%;aspect-ratio:1;background:#15161a;box-shadow:0 0 0 4px #4d4f5a}
-#list article{display:grid;gap:8px;align-content:start;padding:4px}
-#list article:first-child{grid-area:span 2/span 2}#list article:first-child .row{gap:10px}#list article:first-child .btn,#list article:first-child button{font-size:17px;padding:12px 18px;min-height:54px}#list article:first-child .fit{font-size:17px;gap:10px 14px;margin-block:8px}#list article:first-child .fit i{height:18px}#list article:first-child p{font-size:17px}
-#list article:first-child canvas{box-shadow:0 0 0 5px var(--gold)}
-#list article:first-child .num{font-size:clamp(20px,2.7vw,32px)}
-.num{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.15;margin-top:6px}
-.fit{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:14px;color:var(--soft)}
-.fit i{height:10px;background:linear-gradient(var(--c),var(--c)) 0/var(--w) 100% no-repeat,#0007}
-#list p{font-size:14px}
-#list .row{flex-wrap:nowrap;gap:6px}#list .btn,#list button{white-space:nowrap;font:500 13px/1.2 Rubik,system-ui,sans-serif;padding:8px 9px;display:inline-flex;align-items:center;text-decoration:none;color:#fff}
-#foot p{font-size:15px;margin-bottom:8px}#foot a{color:#fff}
-@media(max-width:1000px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}#list article:first-child{grid-area:auto/span 2}}
-@media(max-width:440px){#list article:first-child .btn,#list article:first-child button{font-size:15px;padding:10px 12px}#list{grid-template-columns:minmax(0,1fr)}#list article:first-child{grid-area:auto}}
-</style>
 <section id="found"><div class="wrap">
- <div id="head" class="row"><h2>Closest worlds</h2><label><input type="checkbox" id="over"> Show my drawing on top</label></div>
- <p id="none">Matches appear here as the search finds them, best first.</p>
+ <div id="head"><h2 data-i="found"></h2><label><input type="checkbox" id="over"> <span data-i="over"></span></label></div>
+ <p id="none" data-i="none"></p>
  <div id="list"></div>
 </div></section>
-<footer id="foot"><div class="wrap">
- <p>“Shape” is how much of your land and water lines up. “Biomes” is how much of your painted biomes is the same type in that world. Rivers count as fine on land.</p>
- <p>Everything runs on your device. Maps show surface biomes, not terrain height. Bedrock worlds from 1.18 on have similar biome layouts, but check the seed there before you build.</p>
- <p>Biome generation uses <a href="https://github.com/xpple/cubiomes">cubiomes</a> (MIT licence, © 2020 Cubitect). Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.</p>
-</div></footer>
+<footer><div class="wrap"><p data-i="foot1"></p><p><span data-i="foot2"></span> <a href="https://github.com/xpple/cubiomes">cubiomes</a> (MIT, © 2020 Cubitect). <span data-i="foot3"></span></p></div></footer>
 
 <script src="engine.js"></script>
 <script>{
-const $=i=>document.getElementById(i),G=80,fmt=n=>n.toLocaleString('en-US');
+// ---- every word on the page, in both languages ----------------------------
+const TEXT={
+en:{title:'Draw a seed',intro:'Paint where you want oceans and biomes, then find a Minecraft seed that looks like it. Empty spots can be anything.',
+ size:'Brush size',fill:'Fill',undo:'Undo',redo:'Redo',clear:'Clear',quick:'Quick search',deep:'Deep search',long:'Search for',fresh:'Start over',options:'Options',
+ preset:'Start from a shape',version:'Minecraft Java version',width:'Map width',reach:'Where it can be',found:'Closest worlds',over:'Show my drawing on top',
+ none:'Matches will appear here, best first.',
+ foot1:'“Shape” is how much land and water lines up. “Biomes” is how many painted biomes are the same type. Everything runs on your device. Bedrock worlds can differ, so check the seed there first.',
+ foot2:'Biome generation:',foot3:'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.',
+ biomes:['Eraser','Ocean','Warm ocean','Frozen ocean','Any land','Plains','Forest','Dark forest','Taiga','Snowy','Mountains','Desert','Savanna','Badlands','Jungle','Swamp','Mushroom','Cherry grove','Dappled forest'],
+ presets:['Choose one','Island, four climates','Two continents','Inland sea','Archipelago','Snow to desert'],longs:['10 minutes','30 minutes','1 hour','3 hours','8 hours','Until I stop it'],reaches:['Exactly at 0, 0','Close to 0, 0','Further out (better matches)'],
+ and:'and',to:'to',blocks:'blocks',canvas:'Drawing area, north is up',brush:'Brush',mode:'Search length',mapOf:'Biome map of seed',
+ aboutQ:'Stops after one minute.',aboutD:'Finds closer matches. You can pause and continue later. Keep this page open and your computer awake.',
+ go:'Find seeds',goDeep:'Start deep search',more:'Keep searching',stop:'Stop',pause:'Pause',
+ count:(n,s,r,l)=>`${n} seeds in ${s}, about ${r} a second.${l?` ${l} left.`:''}`,done:(n,s)=>`Done: ${n} seeds in ${s}.`,
+ stopped:(n,s)=>`Stopped after ${n} seeds and ${s}.`,paused:(n,s)=>`Paused after ${n} seeds and ${s}.`,sofar:(n,s)=>`${n} seeds checked so far in ${s}.`,
+ drew:'The drawing changed, so the search stopped. Start it again when you are ready.',set:'The settings changed, so the search stopped. Start it again when you are ready.',
+ empty:'Paint something first, or choose a shape in Options.',noEngine:'The search engine file did not load. Reload the page to try again.',noStart:'The search engine could not start in this browser. Reload the page to try again.',
+ broke:m=>`The search hit a problem (${m}). Reload the page to try again.`,ready:'Getting ready.',
+ shape:'Shape',bio:'Biomes',centre:(x,z)=>`Centre at X ${x}, Z ${z}`,details:'Details',copy:'Copy seed',tp:'Copy /tp',copied:'Copied',blocked:'Could not copy'},
+es:{title:'Dibuja una semilla',intro:'Pinta dónde quieres océanos y biomas y encuentra una semilla de Minecraft que se parezca. Las zonas vacías pueden ser cualquier cosa.',
+ size:'Tamaño del pincel',fill:'Rellenar',undo:'Deshacer',redo:'Rehacer',clear:'Borrar todo',quick:'Rápida',deep:'Profunda',long:'Buscar durante',fresh:'Empezar de cero',options:'Opciones',
+ preset:'Empezar con una forma',version:'Versión de Minecraft Java',width:'Ancho del mapa',reach:'Dónde puede estar',found:'Mundos más parecidos',over:'Mostrar mi dibujo encima',
+ none:'Los resultados aparecerán aquí, del más al menos parecido.',
+ foot1:'«Forma» indica cuánta tierra y agua coincide. «Biomas» indica cuántos de los biomas pintados son del mismo tipo. Todo se ejecuta en tu dispositivo. Los mundos de Bedrock pueden variar, así que comprueba antes la semilla allí.',
+ foot2:'Generación de biomas:',foot3:'No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado con ellos.',
+ biomes:['Goma','Océano','Océano cálido','Océano helado','Cualquier tierra','Llanura','Bosque','Bosque oscuro','Taiga','Nieve','Montañas','Desierto','Sabana','Badlands','Jungla','Pantano','Champiñones','Cerezos','Bosque otoñal'],
+ presets:['Elige una','Isla con cuatro climas','Dos continentes','Mar interior','Archipiélago','De la nieve al desierto'],longs:['10 minutos','30 minutos','1 hora','3 horas','8 horas','Hasta que la pare'],reaches:['Justo en 0, 0','Cerca de 0, 0','Más lejos (se parecen más)'],
+ and:'y',to:'a',blocks:'bloques',canvas:'Zona de dibujo, el norte está arriba',brush:'Pincel',mode:'Duración de la búsqueda',mapOf:'Mapa de biomas de la semilla',
+ aboutQ:'Se para al cabo de un minuto.',aboutD:'Encuentra mundos más parecidos. Puedes pausarla y seguir más tarde. Deja esta página abierta y el ordenador encendido.',
+ go:'Buscar semillas',goDeep:'Iniciar búsqueda profunda',more:'Seguir buscando',stop:'Parar',pause:'Pausar',
+ count:(n,s,r,l)=>`${n} semillas en ${s}, unas ${r} por segundo.${l?` Quedan ${l}.`:''}`,done:(n,s)=>`Terminado: ${n} semillas en ${s}.`,
+ stopped:(n,s)=>`Parada tras ${n} semillas y ${s}.`,paused:(n,s)=>`En pausa tras ${n} semillas y ${s}.`,sofar:(n,s)=>`${n} semillas comprobadas hasta ahora en ${s}.`,
+ drew:'El dibujo ha cambiado y la búsqueda se ha parado. Iníciala de nuevo cuando quieras.',set:'Los ajustes han cambiado y la búsqueda se ha parado. Iníciala de nuevo cuando quieras.',
+ empty:'Pinta algo primero o elige una forma en Opciones.',noEngine:'No se ha cargado el motor de búsqueda. Recarga la página para intentarlo de nuevo.',noStart:'El motor de búsqueda no ha podido iniciarse en este navegador. Recarga la página para intentarlo de nuevo.',
+ broke:m=>`Ha habido un problema con la búsqueda (${m}). Recarga la página para intentarlo de nuevo.`,ready:'Preparando la búsqueda.',
+ shape:'Forma',bio:'Biomas',centre:(x,z)=>`Centro en X ${x}, Z ${z}`,details:'Detalles',copy:'Copiar semilla',tp:'Copiar /tp',copied:'Copiado',blocked:'No se pudo copiar'}};
+let lang=/^es/i.test(navigator.language)?'es':'en';try{const l=localStorage.getItem('draw-a-seed-lang');if(TEXT[l])lang=l}catch{}
+const t=(k,...a)=>{const v=TEXT[lang][k];return typeof v==='function'?v(...a):v};
+const $=i=>document.getElementById(i),G=80,fmt=n=>n.toLocaleString(lang==='es'?'es-ES':'en-US',{useGrouping:'always'});
 // id, name, colour. The ids match the categories in engine.c
 const B=[[1,'Ocean','#2f62d9'],[2,'Warm ocean','#35b5d6'],[3,'Frozen ocean','#a9c4f5'],[4,'Any land','#b9a27c'],[5,'Plains','#8fc550'],[6,'Forest','#2f8a3e'],[7,'Dark forest','#1f5426'],[8,'Taiga','#2d7468'],[9,'Snowy','#f4f8fb'],[10,'Mountains','#85898c'],[11,'Desert','#f2d774'],[12,'Savanna','#b5a13a'],[13,'Badlands','#d4652b'],[14,'Jungle','#4fae0c'],[15,'Swamp','#5f6f35'],[16,'Mushroom','#a34fa3'],[17,'Cherry grove','#f79fca'],[18,'Dappled forest','#e08a2c']];
-const V=[['26.3 and 26.4',36],['1.21.5 to 26.2',34],['1.21.4',28],['1.20 to 1.21.3',27],['1.19.4',24],['1.18.2',22],['1.16.5 and 1.17.1',21],['1.12.2',15]];
+const V=[['26.3','and','26.4',36],['1.21.5','to','26.2',34],['1.21.4','','',28],['1.20','to','1.21.3',27],['1.19.4','','',24],['1.18.2','','',22],['1.16.5','and','1.17.1',21],['1.12.2','','',15]];
 const col={};B.forEach(b=>col[b[0]]=b[2]);
 // biome number in the game data -> colour on the result maps
 const bio={};[[col[1],0,46],['#2450b8',24,49],[col[2],44,45],['#2a98b8',47,48],[col[3],10,50],[col[5],1],['#c9cc3c',129],['#6fc48a',177],[col[6],4,18],['#63b85f',132],['#6fa86a',27,28,155,156],[col[7],29,157],['#9aa59a',186],[col[8],5,19,133],['#47614a',32,33,160,161],[col[9],12,13],['#c8ecf5',140],['#c5ddd8',30,31,158],['#e9e6cf',26],[col[10],3,20,34,131,162],['#d7e2ea',178,179],['#b9cfe0',180,181],['#a8a49a',182],[col[11],2,17,130],[col[12],35,36],['#d0bb5c',163,164],[col[13],37,39,165,167],['#a9713f',38,166],[col[14],21,22,149],['#7cc24a',23,151],['#76b80e',168,169],[col[15],6,134],['#3f7f5a',184],[col[16],14,15],[col[17],185],[col[18],188],['#4b83ea',7],['#b5cdfa',11],['#f5e6ae',16],['#a0a0a0',25]].forEach(([c,...k])=>k.forEach(i=>bio[i]=c));
@@ -141,8 +151,8 @@ const catRGB=Object.fromEntries(Object.entries(col).map(([k,v])=>[k,rgb(v)])),bi
 let deep=false,sig='',count=0,spent=0,leg=0,limit=60,tick=0;
 let grid=new Uint8Array(G*G),brush=1,size=8,filling=false,past=[],next=[],results=[],searching=false;
 const ctx=$('draw').getContext('2d');
-$('brushes').innerHTML=B.map(([i,n,c])=>`<button id="b${i}" data-b="${i}"><canvas width="14" height="8"></canvas>${n}</button>`).join('')+'<button id="b0" data-b="0"><canvas width="14" height="8"></canvas>Eraser</button>';
-$('ver').innerHTML=V.map(([n,i])=>`<option value="${i}">${n}</option>`).join('');
+$('brushes').innerHTML=B.map(([i,n,c])=>`<button id="b${i}" data-b="${i}"><i style="background:${c}"></i><span></span></button>`).join('')+'<button id="b0" data-b="0"><i style="border:2px dashed currentColor"></i><span></span></button>';
+$('ver').innerHTML=V.map(v=>`<option value="${v[3]}"></option>`).join('');
 
 const PRE={
  island:(x,z,n)=>{const d=Math.hypot(x,z)+n;const e=.05*Math.sin(x*9)+.03*Math.sin(x*21+1);return d>.74?1:z+e<-.28?9:z-e>.3?11:x+.06*Math.sin(z*14)<0?6:14},
@@ -153,49 +163,18 @@ const PRE={
 function preset(k){for(let z=0;z<G;z++)for(let x=0;x<G;x++){const a=x/40-.9875,b=z/40-.9875,t=Math.atan2(b,a);
  grid[z*G+x]=PRE[k](a,b,.06*Math.sin(t*3+1)+.045*Math.sin(t*5+a*4)+.02*Math.sin(t*11))}}
 
-// each cell gets its own shade plus a few biome-coloured specks, so it reads as blocks
-const SPECK={1:'#4a7cf0',2:'#63d8ea',3:'#e4eeff',4:'#a48c66',5:'#b5dc6a',6:'#1f6a2d',7:'#123a19',8:'#1d5147',9:'#cfe0ea',10:'#c9ced1',11:'#dcb954',12:'#8a7a26',13:'#f0a060',14:'#2f7a06',15:'#3f4a22',16:'#d58ad5',17:'#fbd0e4',18:'#b8541c'};
-const speck=Object.fromEntries(Object.entries(SPECK).map(([k,v])=>[k,rgb(v)]));
-const hash=(x,y)=>{let h=Math.imul(x*374761393+y*668265263,1274126177);h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)%100};
-const wet=c=>c>0&&c<4;
-function texel(p,x,y,near){const h=hash(x,y);if(!p)return((x>>1)+(y>>1))&1?[52,54,63]:[43,45,53];
- const b=h<9?speck[p]:near&&wet(p)?catRGB[p].map(v=>v+(255-v)*.28):catRGB[p],k=h<9?1:.94+(h%5)*.03;return b.map(v=>Math.min(255,v*k))}
-function paint(c,g,alpha=255){const im=c.createImageData(G,G);for(let i=0;i<G*G;i++){const p=g[i],x=i%G,y=i/G|0;
-  if(!p&&alpha<255)continue;
-  const near=wet(p)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const X=x+a,Y=y+b;return X>=0&&Y>=0&&X<G&&Y<G&&g[Y*G+X]>3});
-  im.data.set(texel(p,x,y,near),i*4);im.data[i*4+3]=alpha}
- c.putImageData(im,0,0)}
-for(const b of $('brushes').children){const c=b.firstChild.getContext('2d'),im=c.createImageData(14,8);for(let i=0;i<112;i++){im.data.set(texel(+b.dataset.b,i%14+3,(i/14|0)+5,false),i*4);im.data[i*4+3]=255}c.putImageData(im,0,0)}
-
-// landscape at the top of the page
-function scene(){const c=$('scene'),r=c.getBoundingClientRect(),U=5,w=Math.ceil(r.width/U),h=Math.ceil(r.height/U);c.width=w;c.height=h;const x=c.getContext('2d');
- const box=(f,a,b,d,e)=>{x.fillStyle=f;x.fillRect(a|0,b|0,d|0,e|0)};
- ['#6dbcf2','#7cc5f4','#8ccdf6','#9dd6f8','#b0dffa','#c5e8fb'].forEach((f,i)=>box(f,0,i*h/7,w,h));
- const sx=w*.8;box('#fff3b0',sx-1,5,10,10);box('#ffe14d',sx,6,8,8);
- for(const[p,y,l]of[[.5,7,22],[.62,17,15],[.93,21,20],[.52,30,13]]){box('#ffffff',w*p,y,l,3);box('#ffffff',w*p+4,y-2,l*.5,2);box('#dcebf6',w*p,y+3,l,1)}
- const ridge=(f,top,base,amp,q,s)=>{for(let i=0;i<w;i++){const y=Math.round(base+amp*(Math.sin(i/q+s)+.5*Math.sin(i/q*2.3+s*2)));box(f,i,y,1,h);if(top)box(top,i,y,1,top==='#fff'?Math.max(0,h*.67-y):1)}};
- ridge('#9cc3da','#fff',h*.72,h*.1,17,1.2);ridge('#7fb0bf','',h*.78,h*.05,23,4);
- const g=i=>Math.round((h*.88+h*.03*Math.sin(i/19+.6)+h*.02*Math.sin(i/7))/2)*2,sea=Math.round(h*.91),isSea=i=>i>w*.56&&i<w*.74;
- for(let i=0;i<w;i++){if(isSea(i)){box('#2f62d9',i,sea,1,h);box(hash(i,1)<30?'#7fa8ff':'#4a7cf0',i,sea,1,1);box('#f0dfa0',i,h-2,1,2);continue}
-  const y=g(i);for(let j=y;j<h;j++){const d=j-y,k=hash(i,j);box(d<1?(k<50?'#8ed15a':'#7cc24a'):d<3?(k<50?'#62a83a':'#579733'):k<25?'#5b4130':k<50?'#432f20':'#4b3524',i,j,1,1)}}
- const tree=(p,f,f2,s)=>{const i=Math.round(w*p);if(isSea(i+2)||isSea(i-3))return;const y=g(i);box('#5a3c1f',i,y-4-s,2,5+s);box(f2,i-3,y-9-s,8,5);box(f,i-3,y-9-s,7,4);box(f,i-1,y-12-s,4,3)};
- tree(.03,'#3f9a45','#2c7434',1);tree(.43,'#358a3e','#266a2e',2);tree(.5,'#f7a8cd','#df7fae',1);tree(.79,'#3f9a45','#2c7434',0);tree(.86,'#e39238','#bd6a22',2);tree(.95,'#358a3e','#266a2e',1)}
-// dirt behind the page, drawn once as a small tile
-{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');for(let i=0;i<1024;i++){const h=hash(i%32+40,i>>5);x.fillStyle=h<12?'#523b29':h<24?'#452f20':h<28?'#5a4230':'#4b3524';x.fillRect(i%32,i>>5,1,1)}document.body.style.background=`#4b3524 url(${c.toDataURL()}) 0 0/160px`;document.body.style.imageRendering='pixelated'}
-const sceneRO=new ResizeObserver(scene);sceneRO.observe($('scene').parentElement);
+function paint(c,g,alpha=255){const im=c.createImageData(G,G);for(let i=0;i<G*G;i++){const p=catRGB[g[i]];if(p){im.data.set(p,i*4);im.data[i*4+3]=alpha}}c.putImageData(im,0,0)}
 function show(){paint(ctx,grid);$('undo').disabled=!past.length;$('redo').disabled=!next.length}
 function ui(){
  for(const b of $('brushes').children)b.setAttribute('aria-pressed',+b.dataset.b===brush);
- $('fill').setAttribute('aria-pressed',filling);$('size').style.setProperty('--p',(size-1)/29*100+'%');
- $('size-o').textContent='about '+fmt(Math.round(size/G*$('width').value/10)*10)+' blocks';
+ $('fill').setAttribute('aria-pressed',filling);
  $('quick').setAttribute('aria-pressed',!deep);$('deep').setAttribute('aria-pressed',deep);$('long-l').hidden=!deep;
- $('about').textContent=deep?'Keeps looking for much longer and only shows worlds that beat the ones it has. You can pause and carry on later. Keep this page open and your computer awake.':'Looks for one minute. Good for trying out a drawing.';
- if(!searching){const c=canResume();$('go').textContent=c?'Keep searching':deep?'Start deep search':'Find seeds';$('fresh').hidden=!c}
- const v=+$('ver').value;$('b17').disabled=v<25;$('b18').disabled=v<35;$('b2').disabled=$('b3').disabled=v<16;
- $('span').textContent=$('width').selectedOptions[0].textContent+' wide'}
+ $('about').textContent=t(deep?'aboutD':'aboutQ');
+ if(!searching){const c=canResume();$('go').textContent=t(c?'more':deep?'goDeep':'go');$('fresh').hidden=!c}
+ const v=+$('ver').value;$('b17').disabled=v<25;$('b18').disabled=v<35;$('b2').disabled=$('b3').disabled=v<16;}
 function save(){try{localStorage.setItem('draw-a-seed',JSON.stringify({g:Array.from(grid,c=>c.toString(36)).join(''),v:$('ver').value,w:$('width').value,r:$('reach').value,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
 function mark(){past.push(grid.slice());if(past.length>60)past.shift();next=[]}
-function changed(){show();ui();save();if(searching){stop();say('Drawing changed, so the search stopped. Start it again to search for the new one.')}}
+function changed(){show();ui();save();if(searching){stop();say('drew')}}
 
 function dab(x,z){const r=size/2,k=Math.ceil(r),o=size%2?0:.5;for(let j=-k;j<=k;j++)for(let i=-k;i<=k;i++){const a=x+i,b=z+j;if(a>=0&&b>=0&&a<G&&b<G&&(i+o)**2+(j+o)**2<=r*r+.2)grid[b*G+a]=brush}}
 function fill(x,z){const o=grid[z*G+x];if(o===brush)return;const q=[[x,z]];while(q.length){const[a,b]=q.pop();if(a<0||b<0||a>=G||b>=G||grid[b*G+a]!==o)continue;grid[b*G+a]=brush;q.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
@@ -220,7 +199,7 @@ addEventListener('keydown',e=>{if(e.target.matches('select,input'))return;if(e.k
 $('quick').onclick=()=>setMode(false);$('deep').onclick=()=>setMode(true);$('long').onchange=()=>{goal();ui();save()};
 function setMode(d){deep=d;goal();ui();save()}
 $('preset').onchange=e=>{if(e.target.value){mark();preset(e.target.value);e.target.value='';changed()}};
-for(const i of['ver','width','reach'])$(i).onchange=()=>{ui();if($('b'+brush).disabled){brush=1;ui()}if(searching){stop();say('Settings changed, so the search stopped. Start it again when you are ready.')}save()};
+for(const i of['ver','width','reach'])$(i).onchange=()=>{ui();if($('b'+brush).disabled){brush=1;ui()}if(searching){stop();say('set')}save()};
 
 // ---- workers -------------------------------------------------------------
 function workerMain(){
@@ -241,57 +220,69 @@ function workerMain(){
   if(d.t==='map'){const keep=mc;use(d.mc);const s=BigInt.asUintN(64,BigInt(d.seed));e.render(lo(s),hi(s),d.x,d.z,d.w,d.n);
    postMessage({t:'map',key:d.key,px:new Uint8Array(e.memory.buffer,e.imgPtr(),d.n*d.n).slice()});if(on&&keep!==mc&&keep>=0)use(keep)}})};
 }
-let pool=[],maps={},run=0,mapper=null,lock=null;const N=256,KEEP=13,wait=new Set(),failed=new Set();
+let pool=[],maps={},run=0,mapper=null,lock=null;const N=256,KEEP=12,wait=new Set(),failed=new Set();
 function spawn(){const u=URL.createObjectURL(new Blob(['const ENGINE="',window.ENGINE,'";(',workerMain.toString(),')()'],{type:'text/javascript'}));
- const w=new Worker(u);w.onmessage=onMsg;w.onerror=()=>fail('The search engine could not start in this browser.');return w}
-function fail(m){stop();say(m+' Reload the page to try again.')}
+ const w=new Worker(u);w.onmessage=onMsg;w.onerror=()=>fail('noStart');return w}
+function fail(...m){stop();say(...m)}
 const mark2=()=>{let h=5381;for(const c of grid)h=Math.imul(h,33)^c;return[h>>>0,$('ver').value,$('width').value,$('reach').value].join('_')};
 function canResume(){return results.length>0&&sig===mark2()}
 function goal(){limit=deep?+$('long').value:60}
-const span=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
-function say(t){$('stat').textContent=t}
+const span=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':fmt(Math.round(s/360)/10)+' h';
+let said1=null;function say(...a){said1=a;$('stat').textContent=a.length?t(...a.map(v=>typeof v==='function'?v():v)):''}
 function onMsg({data:d}){
- if(d.t==='error')return fail('The search hit a problem ('+d.m+').');
+ if(d.t==='error')return fail('broke',d.m);
  if(d.t==='map'){maps[d.key]=d.px;wait.delete(d.key);drawMap(d.key);return}
  if(d.run!==run||!searching)return;
  const now=performance.now(),dt=Math.min(2000,now-tick)/1e3;tick=now;leg+=dt;spent+=dt;count+=d.n;legN+=d.n; // a sleeping computer does not count
- if(now-said>250){said=now;say(`${fmt(count)} seeds checked in ${span(spent)}, about ${fmt(Math.round(legN/Math.max(leg,.5)/100)*100)} a second.${limit?` ${span(Math.max(0,limit-leg))} left.`:''}`);
+ if(now-said>250){said=now;say('count',()=>fmt(count),()=>span(spent),()=>fmt(Math.round(legN/Math.max(leg,.5)/100)*100),()=>limit?span(Math.max(0,limit-leg)):'');
   $('bar').firstChild.style.width=limit?Math.min(100,leg/limit*100)+'%':''}
  let hit=false;for(const r of d.out){if(results.length>=KEEP&&r.s<=results[KEEP-1].s||results.some(q=>q.seed===r.seed))continue;
   results.push({...r,mc:+$('ver').value,w:+$('width').value});results.sort((a,b)=>b.s-a.s);results.length=Math.min(KEEP,results.length);hit=true}
  if(hit){if(results.length>=KEEP)pool.forEach(w=>w.postMessage({t:'bar',v:results[KEEP-1].s}));later()}
- if(limit&&leg>=limit){stop();say(`Done: ${fmt(count)} seeds checked in ${span(spent)}. ${deep?'':'Try a deep search for closer worlds. '}Keep searching adds to these results.`)}}
+ if(limit&&leg>=limit){stop();say('done',()=>fmt(count),()=>span(spent))}}
 let said=0,legN=0;setInterval(()=>{if(searching)save()},15000);
 let timer=0;function later(){if(!timer)timer=setTimeout(()=>{timer=0;list();save()},400)}
 function start(){
- if(!grid.some(c=>c)){say('Paint something first, or start from a shape.');return}
- if(!window.ENGINE){say('The search engine file did not load. Reload the page to try again.');return}
+ if(!grid.some(c=>c)){say('empty');return}
+ if(!window.ENGINE){say('noEngine');return}
  if(!pool.length)pool=Array.from({length:Math.max(1,Math.min(8,(navigator.hardwareConcurrency||4)-1))},spawn);
  const go=canResume();searching=true;if(!go){results=[];count=0;spent=0;sig=mark2()}
  goal();leg=legN=said=0;tick=performance.now();run++;list();$('bar').hidden=false;$('bar').classList.toggle('open',!limit);$('bar').firstChild.style.width='';$('fresh').hidden=true;
  if(deep)navigator.wakeLock?.request('screen').then(l=>{if(searching)lock=l;else l.release()}).catch(()=>{});
  pool.forEach(w=>w.postMessage({t:'go',mc:+$('ver').value,w:+$('width').value,m:+$('reach').value,grid,run,bar:results.length>=KEEP?results[KEEP-1].s:0}));
- $('go').textContent=deep?'Pause':'Stop';$('go').classList.add('on');say('Getting the biome engine ready.')}
+ $('go').textContent=t(deep?'pause':'stop');$('go').classList.add('on');say('ready')}
 function stop(){searching=false;pool.forEach(w=>w.postMessage({t:'stop'}));$('go').classList.remove('on');$('bar').hidden=true;lock?.release().catch(()=>{});lock=null;ui();save()}
-$('go').onclick=()=>{if(searching){stop();say(`${deep?'Paused':'Stopped'} after ${fmt(count)} seeds and ${span(spent)}.`)}else start()};
+$('go').onclick=()=>{if(searching){stop();say(deep?'paused':'stopped',()=>fmt(count),()=>span(spent))}else start()};
 $('fresh').onclick=()=>{results=[];count=spent=0;sig='';list();start()};
 
 const key=r=>[r.seed,r.x,r.z,r.w,r.mc].join('_'),pc=v=>Math.round(v*100)+'%';
 function list(){
+ const open=new Set([...$('list').querySelectorAll('details[open]')].map(d=>d.dataset.d));
  $('none').hidden=results.length>0;
- $('list').innerHTML=results.map((r,i)=>`<article><canvas width="${N}" height="${N}" data-k="${key(r)}" role="img" aria-label="Biome map of seed ${r.seed}"></canvas><div class="num">${r.seed}</div><div class="fit"><span>Shape</span><i style="--w:${pc(r.shape)};--c:#5b93ff"></i><b>${pc(r.shape)}</b>${r.bio>=0?`<span>Biomes</span><i style="--w:${pc(r.bio)};--c:#7cc24a"></i><b>${pc(r.bio)}</b>`:''}</div><p>Centre at X ${fmt(r.x)}, Z ${fmt(r.z)}</p><div class="row"><button data-copy="${r.seed}">Copy seed</button><button data-copy="/tp @s ${r.x} 150 ${r.z}">Copy /tp</button><a class="btn" target="_blank" rel="noopener" href="https://www.chunkbase.com/apps/seed-map#seed=${r.seed}&dimension=overworld&x=${r.x}&z=${r.z}">Chunkbase</a></div></article>`).join('');
+ $('list').innerHTML=results.map(r=>`<article><canvas width="${N}" height="${N}" data-k="${key(r)}" role="img" aria-label="${t('mapOf')} ${r.seed}"></canvas><div class="num">${r.seed}</div><p>${t('shape')} ${pc(r.shape)}${r.bio>=0?` · ${t('bio')} ${pc(r.bio)}`:''}</p><div class="acts"><button data-copy="${r.seed}">${t('copy')}</button></div><details data-d="${r.seed}"${open.has(r.seed)?' open':''}><summary>${t('details')}</summary><p>${t('centre',fmt(r.x),fmt(r.z))}</p><div class="acts"><button data-copy="/tp @s ${r.x} 150 ${r.z}">${t('tp')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.chunkbase.com/apps/seed-map#seed=${r.seed}&dimension=overworld&x=${r.x}&z=${r.z}">Chunkbase</a></div></details></article>`).join('');
  const live=new Set(results.map(key));for(const k in maps)if(!live.has(k))delete maps[k];
  for(const r of results){const k=key(r);if(maps[k])drawMap(k);else if(!wait.has(k)&&window.ENGINE){wait.add(k);(mapper??=spawn()).postMessage({t:'map',key:k,seed:r.seed,x:r.x,z:r.z,w:r.w,n:N,mc:r.mc})}}}
 const sketch=document.createElement('canvas');sketch.width=sketch.height=G;
 function drawMap(k){const c=[...$('list').querySelectorAll('canvas')].find(c=>c.dataset.k===k),p=maps[k];if(!c||!p)return;const x=c.getContext('2d'),im=x.createImageData(N,N);
- for(let i=0;i<N*N;i++){const q=bioRGB[p[i]]||[150,140,110],up=i>=N?p[i-N]:p[i],lf=i%N?p[i-1]:p[i],k=up!==p[i]||lf!==p[i]?.84:1.02-(hash(i%N,i/N|0)%4)*.02;im.data.set(q.map(v=>v*k),i*4);im.data[i*4+3]=255}x.putImageData(im,0,0);
+ for(let i=0;i<N*N;i++){const q=bioRGB[p[i]]||[150,140,110];im.data.set(q,i*4);im.data[i*4+3]=255}x.putImageData(im,0,0);
  if($('over').checked){paint(sketch.getContext('2d'),grid,130);x.imageSmoothingEnabled=false;x.drawImage(sketch,0,0,N,N)}}
 $('over').onchange=()=>Object.keys(maps).forEach(drawMap);
-$('list').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch{b.textContent='Copy blocked'}setTimeout(()=>b.textContent=t,1400)};
+$('list').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const was=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=t('copied')}catch{b.textContent=t('blocked')}setTimeout(()=>b.textContent=was,1400)};
 
 $('width').value='4096';$('reach').value='2';
 let old=null;try{old=JSON.parse(localStorage.getItem('draw-a-seed'))}catch{}
 if(old?.g?.length===G*G){grid=Uint8Array.from(old.g,c=>parseInt(c,36)||0);for(const[i,k]of[['ver','v'],['width','w'],['reach','r']]){$(i).value=old[k];if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
  results=(Array.isArray(old.results)?old.results:[]).filter(r=>/^-?\d+$/.test(r.seed)&&[r.x,r.z,r.w,r.mc,r.s,r.shape,r.bio].every(Number.isFinite))}else preset('island');
-goal();ui();show();list();if(canResume())say(`${fmt(count)} seeds checked so far in ${span(spent)}.`);
+// ---- language --------------------------------------------------------------
+function words(){document.documentElement.lang=lang;document.title=t('title');
+ for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);
+ for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.l===lang);
+ for(const b of $('brushes').children)b.lastChild.textContent=t('biomes')[b.dataset.b];
+ for(const[i,k]of[['preset','presets'],['long','longs'],['reach','reaches']])[...$(i).options].forEach((o,n)=>o.textContent=t(k)[n]);
+ [...$('ver').options].forEach((o,n)=>{const[a,w,b]=V[n];o.textContent=w?`${a} ${t(w)} ${b}`:a});
+ const W=[1500,2500,4000,6400,10000];[...$('width').options].forEach((o,n)=>o.textContent=fmt(W[n])+' '+t('blocks'));
+ $('draw').setAttribute('aria-label',t('canvas'));$('brushes').setAttribute('aria-label',t('brush'));$('mode').setAttribute('aria-label',t('mode'));
+ if(searching)$('go').textContent=t(deep?'pause':'stop');if(said1)say(...said1);ui();list()}
+$('lang').onclick=e=>{const l=e.target.dataset.l;if(l&&l!==lang){lang=l;try{localStorage.setItem('draw-a-seed-lang',l)}catch{}words()}};
+goal();show();words();if(canResume())say('sofar',()=>fmt(count),()=>span(spent));
 }</script></body></html>

@@ -4,6 +4,7 @@ Paint a rough Minecraft world map and find real seeds that look like it.
 
 - Ocean, land and biome brushes, with a brush size slider, fill, undo and starter shapes
 - Quick search (1 minute) or deep search (10 minutes to 8 hours, or until you stop it), which you can pause and resume
+- English and Spanish
 - Java Edition 1.12.2 to 26.4
 - Runs entirely in the browser, with no server
 
@@ -20,12 +21,12 @@ The site is plain files, with no build step.
 | --- | --- |
 | `index.html` | The page, its styles and its code |
 | `engine.js` | The compiled seed search engine |
-| `fonts.css` | The two fonts, embedded |
+| `fonts.css` | The font, embedded |
 | `engine/engine.c` | Source of the search engine |
 | `engine/build.sh` | Rebuilds `engine.js` after changing `engine.c` |
 
 ## Credits
 
-Biome generation uses [cubiomes](https://github.com/xpple/cubiomes) (MIT, © 2020 Cubitect). Fonts are Pixelify Sans and Rubik (SIL Open Font License). Licence texts are in `licenses/`.
+Biome generation uses [cubiomes](https://github.com/xpple/cubiomes) (MIT, © 2020 Cubitect). The font is Rubik (SIL Open Font License). Licence texts are in `licenses/`.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
