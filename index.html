@@ -195,7 +195,7 @@ function ui(){
 const round100=v=>fmt(Math.round(v/100)*100);
 const WIDTHS=[1500,2500,4000,6400,10000]; // the widths as shown
 function sizeWords(){const w=WIDTHS[$('width').selectedIndex];[...$('sizes').options].forEach((o,i)=>{const f=[1,Math.SQRT2,2][i];o.textContent=t('sizeOpts')[i](round100(w/f),round100(w*f))})}
-function save(){try{/* the old name stays in the keys so nobody loses a drawing */localStorage.setItem('draw-a-seed',JSON.stringify({g:Array.from(grid,c=>c.toString(36)).join(''),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
+function save(){try{/* the old name stays in the keys so nobody loses a drawing */localStorage.setItem('draw-a-seed',JSON.stringify({g:Array.from(grid,c=>c.toString(36)).join(''),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,dz:1,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
 function mark(){past.push(grid.slice());if(past.length>60)past.shift();next=[]}
 function changed(){show();ui();save();if(searching){stop();say('drew')}}
 
@@ -296,9 +296,10 @@ function drawMap(k){const c=[...$('list').querySelectorAll('canvas')].find(c=>c.
 $('over').onchange=()=>Object.keys(maps).forEach(drawMap);
 $('list').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const was=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=t('copied')}catch{b.textContent=t('blocked')}setTimeout(()=>b.textContent=was,1400)};
 
-$('width').value='4096';$('reach').value='2';
+$('width').value='4096';$('reach').value='2';$('sizes').value='2';
 let old=null;try{old=JSON.parse(localStorage.getItem('draw-a-seed'))}catch{}
-if(old?.g?.length===G*G){grid=Uint8Array.from(old.g,c=>parseInt(c,36)||0);for(const[i,k]of[['ver','v'],['width','w'],['reach','r'],['sizes','z']]){$(i).value=old[k]??0;if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
+if(old?.g?.length===G*G){if(!old.dz)old.z=2; // saved before half to double became the default
+ grid=Uint8Array.from(old.g,c=>parseInt(c,36)||0);for(const[i,k]of[['ver','v'],['width','w'],['reach','r'],['sizes','z']]){$(i).value=old[k]??0;if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
  results=(Array.isArray(old.results)?old.results:[]).filter(r=>/^-?\d+$/.test(r.seed)&&[r.x,r.z,r.w,r.mc,r.s,r.shape,r.bio].every(Number.isFinite))}else preset('island');
 // ---- language --------------------------------------------------------------
 function words(){document.documentElement.lang=lang;document.title=t('tab');
