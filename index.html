@@ -2,7 +2,18 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Doodleseed: draw a map, find the Minecraft seed</title>
 <meta name="description" content="Paint a rough Minecraft world map and find real seeds that look like it. In English and Spanish.">
+<script>{ // the old address sends people to doodleseed.app and takes their saved drawing along
+const K='draw-a-seed',H='#move=';try{
+ if(location.hostname==='minemapdraw.larsarvid.workers.dev')location.replace('https://doodleseed.app/'+(localStorage.getItem(K)?H+encodeURIComponent(localStorage.getItem(K)):''));
+ else if(location.hash.startsWith(H)){if(!localStorage.getItem(K))localStorage.setItem(K,decodeURIComponent(location.hash.slice(H.length)));history.replaceState(null,'',location.pathname)}
+}catch{}}</script>
 <meta name="viewport" content="width=device-width">
+<link rel="canonical" href="https://doodleseed.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Doodleseed"><meta property="og:url" content="https://doodleseed.app/">
+<meta property="og:title" content="Doodleseed: draw a map, find the Minecraft seed">
+<meta property="og:description" content="Paint where you want oceans and biomes, and find real seeds that look like it. Free, in your browser.">
+<meta property="og:image" content="https://doodleseed.app/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A painted map of an island next to a real Minecraft world with a similar shape">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icon-180.png">
