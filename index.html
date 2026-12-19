@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Draw a seed</title>
+<title>Doodleseed: draw a map, find the Minecraft seed</title>
 <meta name="description" content="Paint a rough Minecraft world map and find real seeds that look like it. In English and Spanish.">
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="fonts.css">
@@ -58,6 +58,10 @@ summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2
 .btn{display:inline-flex;align-items:center;min-height:44px;border-radius:8px;background:var(--well);color:var(--ink);padding:8px 14px;text-decoration:none}
 #list .btn,#list button{font-size:14px}
 footer p{font-size:14px;max-width:75ch;margin-bottom:6px}footer a{color:inherit}
+/* beside the page when there is room, otherwise above the footer */
+#kofi{border:1px solid var(--well);border-radius:8px;padding:16px;display:grid;gap:10px;justify-items:start}
+#kofi h2{font-size:16px;line-height:1.3}#kofi p{font-size:14px}#kofi .btn{font-size:14px;font-weight:500}
+@media(min-width:1480px){#kofi{position:fixed;top:128px;left:calc(50% + 560px - 4vw + 32px);width:196px}}
 @media(max-width:780px){#top{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -96,13 +100,14 @@ footer p{font-size:14px;max-width:75ch;margin-bottom:6px}footer a{color:inherit}
  <p id="none" data-i="none"></p>
  <div id="list"></div>
 </div></section>
+<div class="wrap"><aside id="kofi"><h2 data-i="kofiT"></h2><p data-i="kofiP"></p><a class="btn" href="https://ko-fi.com/larsarvid" target="_blank" rel="noopener" data-i="kofiB"></a></aside></div>
 <footer><div class="wrap"><p data-i="foot1"></p><p><span data-i="foot2"></span> <a href="https://github.com/xpple/cubiomes">cubiomes</a> (MIT, © 2020 Cubitect). <span data-i="foot3"></span></p></div></footer>
 
 <script src="engine.js"></script>
 <script>{
 // ---- every word on the page, in both languages ----------------------------
 const TEXT={
-en:{title:'Draw a seed',intro:'Paint where you want oceans and biomes, then find a Minecraft seed that looks like it. Empty spots can be anything.',
+en:{title:'Doodleseed',tab:'Doodleseed: draw a map, find the Minecraft seed',kofiT:'Enjoying Doodleseed?',kofiP:'It’s free to use. If it found your world, you can buy me a coffee.',kofiB:'Support on Ko-fi',intro:'Paint where you want oceans and biomes, then find a Minecraft seed that looks like it. Empty spots can be anything.',
  size:'Brush size',fill:'Fill',undo:'Undo',redo:'Redo',clear:'Clear',quick:'Quick search',deep:'Deep search',long:'Search for',fresh:'Start over',options:'Options',
  preset:'Start from a shape',version:'Minecraft Java version',width:'Map width',sizes:'Sizes to try',reach:'Where it can be',found:'Closest worlds',over:'Show my drawing on top',
  none:'Matches will appear here, best first.',
@@ -119,7 +124,7 @@ en:{title:'Draw a seed',intro:'Paint where you want oceans and biomes, then find
  empty:'Paint something first, or choose a shape in Options.',noEngine:'The search engine file did not load. Reload the page to try again.',noStart:'The search engine could not start in this browser. Reload the page to try again.',
  broke:m=>`The search hit a problem (${m}). Reload the page to try again.`,ready:'Getting ready.',
  shape:'Shape',bio:'Biomes',centre:(x,z)=>`Centre at X ${x}, Z ${z}`,details:'Details',copy:'Copy seed',tp:'Copy /tp',copied:'Copied',blocked:'Could not copy'},
-es:{title:'Dibuja una semilla',intro:'Pinta dónde quieres océanos y biomas y encuentra una semilla de Minecraft que se parezca. Las zonas vacías pueden ser cualquier cosa.',
+es:{title:'Doodleseed',tab:'Doodleseed: dibuja un mapa y encuentra la semilla de Minecraft',kofiT:'¿Te gusta Doodleseed?',kofiP:'Es gratis. Si ha encontrado tu mundo, puedes invitarme a un café.',kofiB:'Apoyar en Ko-fi',intro:'Pinta dónde quieres océanos y biomas y encuentra una semilla de Minecraft que se parezca. Las zonas vacías pueden ser cualquier cosa.',
  size:'Tamaño del pincel',fill:'Rellenar',undo:'Deshacer',redo:'Rehacer',clear:'Borrar todo',quick:'Rápida',deep:'Profunda',long:'Buscar durante',fresh:'Empezar de cero',options:'Opciones',
  preset:'Empezar con una forma',version:'Versión de Minecraft Java',width:'Ancho del mapa',sizes:'Tamaños que probar',reach:'Dónde puede estar',found:'Mundos más parecidos',over:'Mostrar mi dibujo encima',
  none:'Los resultados aparecerán aquí, del más al menos parecido.',
@@ -176,7 +181,7 @@ function ui(){
 const round100=v=>fmt(Math.round(v/100)*100);
 const WIDTHS=[1500,2500,4000,6400,10000]; // the widths as shown
 function sizeWords(){const w=WIDTHS[$('width').selectedIndex];[...$('sizes').options].forEach((o,i)=>{const f=[1,Math.SQRT2,2][i];o.textContent=t('sizeOpts')[i](round100(w/f),round100(w*f))})}
-function save(){try{localStorage.setItem('draw-a-seed',JSON.stringify({g:Array.from(grid,c=>c.toString(36)).join(''),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
+function save(){try{/* the old name stays in the keys so nobody loses a drawing */localStorage.setItem('draw-a-seed',JSON.stringify({g:Array.from(grid,c=>c.toString(36)).join(''),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
 function mark(){past.push(grid.slice());if(past.length>60)past.shift();next=[]}
 function changed(){show();ui();save();if(searching){stop();say('drew')}}
 
@@ -282,7 +287,7 @@ let old=null;try{old=JSON.parse(localStorage.getItem('draw-a-seed'))}catch{}
 if(old?.g?.length===G*G){grid=Uint8Array.from(old.g,c=>parseInt(c,36)||0);for(const[i,k]of[['ver','v'],['width','w'],['reach','r'],['sizes','z']]){$(i).value=old[k]??0;if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
  results=(Array.isArray(old.results)?old.results:[]).filter(r=>/^-?\d+$/.test(r.seed)&&[r.x,r.z,r.w,r.mc,r.s,r.shape,r.bio].every(Number.isFinite))}else preset('island');
 // ---- language --------------------------------------------------------------
-function words(){document.documentElement.lang=lang;document.title=t('title');
+function words(){document.documentElement.lang=lang;document.title=t('tab');
  for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.l===lang);
  for(const b of $('brushes').children)b.lastChild.textContent=t('biomes')[b.dataset.b];

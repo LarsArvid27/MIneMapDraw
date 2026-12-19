@@ -1,4 +1,4 @@
-# Draw a seed
+# Doodleseed
 
 Paint a rough Minecraft world map and find real seeds that look like it.
 
