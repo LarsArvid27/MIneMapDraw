@@ -76,7 +76,9 @@ summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2
 #list .pick[aria-pressed=true]::after{content:"✓";background:var(--go);color:#fff;font:700 18px/26px system-ui,sans-serif;text-align:center}
 #list .pick:disabled{opacity:1;background:#0007}#list .pick:disabled::after{display:none}
 #pickbar{position:sticky;bottom:12px;z-index:2;margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 10px 10px 18px;border-radius:12px;background:var(--bg);border:1px solid var(--well);box-shadow:0 6px 28px #0005}
-#picked{flex:1 1 90px;line-height:1.25}#pickgo{background:var(--go);color:#fff;font-weight:600}
+#picked{flex:1 1 90px;line-height:1.25}#pickbar label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;margin-right:8px}#pickbar input{width:20px;height:20px;accent-color:var(--go)}
+@media(max-width:560px){#pickbar label{order:-1;flex:1 0 100%}}
+#pickgo{background:var(--go);color:#fff;font-weight:600}
 .num{font-weight:600;margin-top:10px;overflow-wrap:anywhere}
 #list p,#list summary{font-size:14px}#list summary{color:var(--soft)}
 #list .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -124,7 +126,7 @@ footer p{font-size:14px;max-width:75ch;margin-bottom:6px}footer a{color:inherit}
  <div id="head"><h2 data-i="found"></h2><div class="row"><label><input type="checkbox" id="over"> <span data-i="over"></span></label><button id="save" hidden data-i="save"></button></div></div>
  <p id="none" data-i="none"></p>
  <div id="list"></div>
- <div id="pickbar" hidden><span id="picked" role="status"></span><button id="pickno" data-i="cancel"></button><button id="pickgo"></button></div>
+ <div id="pickbar" hidden><span id="picked" role="status"></span><label><input type="checkbox" id="withdraw"> <span data-i="withdraw"></span></label><button id="pickno" data-i="cancel"></button><button id="pickgo"></button></div>
 </div></section>
 <div class="wrap"><aside id="kofi"><h2 data-i="kofiT"></h2><p data-i="kofiP"></p><a class="btn" href="https://ko-fi.com/larsarvid" target="_blank" rel="noopener" data-i="kofiB"></a></aside></div>
 <footer><div class="wrap"><p><span data-i="by"></span> <a href="mailto:contact@doodleseed.app">contact@doodleseed.app</a></p><p data-i="foot1"></p><p><span data-i="foot2"></span> <a href="https://github.com/xpple/cubiomes">cubiomes</a> (MIT, © 2020 Cubitect). <span data-i="foot3"></span></p></div></footer>
@@ -149,7 +151,7 @@ en:{title:'Doodleseed',tab:'Doodleseed: draw a map, find the Minecraft seed',kof
  drew:'The drawing changed, so the search stopped. Start it again when you are ready.',set:'The settings changed, so the search stopped. Start it again when you are ready.',
  empty:'Paint something first, or choose a shape in Options.',noEngine:'The search engine file did not load. Reload the page to try again.',noStart:'The search engine could not start in this browser. Reload the page to try again.',
  broke:m=>`The search hit a problem (${m}). Reload the page to try again.`,ready:'Getting ready.',
- save:'Save image',cancel:'Cancel',pick:'Choose up to 4 worlds',picked:n=>`${n} of 4 chosen`,making:'Making the image…',saveFail:'The image could not be made. Try again.',savePick:'Save',pickOne:'Choose seed',shape:'Shape',bio:'Biomes',centre:(x,z)=>`Centre at X ${x}, Z ${z}`,details:'Details',copy:'Copy seed',tp:'Copy /tp',copied:'Copied',blocked:'Could not copy'},
+ save:'Save image',withdraw:'Include my drawing',mine:'My drawing',cancel:'Cancel',pick:'Choose up to 4 worlds',picked:n=>`${n} of 4 chosen`,making:'Making the image…',saveFail:'The image could not be made. Try again.',savePick:'Save',pickOne:'Choose seed',shape:'Shape',bio:'Biomes',centre:(x,z)=>`Centre at X ${x}, Z ${z}`,details:'Details',copy:'Copy seed',tp:'Copy /tp',copied:'Copied',blocked:'Could not copy'},
 es:{title:'Doodleseed',tab:'Doodleseed: dibuja un mapa y encuentra la semilla de Minecraft',kofiT:'¿Te gusta Doodleseed?',kofiP:'Es gratis. Si ha encontrado tu mundo, puedes invitarme a un café.',kofiB:'Apoyar en Ko-fi',intro:'Pinta dónde quieres océanos y biomas y encuentra una semilla de Minecraft que se parezca. Las zonas vacías pueden ser cualquier cosa.',
  size:'Tamaño del pincel',fill:'Rellenar',undo:'Deshacer',redo:'Rehacer',clear:'Borrar todo',quick:'Rápida',deep:'Profunda',long:'Buscar durante',fresh:'Empezar de cero',options:'Opciones',
  preset:'Empezar con una forma',version:'Versión de Minecraft Java',width:'Ancho del mapa',sizes:'Tamaños que probar',reach:'Dónde puede estar',found:'Mundos más parecidos',over:'Mostrar mi dibujo encima',
@@ -166,7 +168,7 @@ es:{title:'Doodleseed',tab:'Doodleseed: dibuja un mapa y encuentra la semilla de
  drew:'El dibujo ha cambiado y la búsqueda se ha parado. Iníciala de nuevo cuando quieras.',set:'Los ajustes han cambiado y la búsqueda se ha parado. Iníciala de nuevo cuando quieras.',
  empty:'Pinta algo primero o elige una forma en Opciones.',noEngine:'No se ha cargado el motor de búsqueda. Recarga la página para intentarlo de nuevo.',noStart:'El motor de búsqueda no ha podido iniciarse en este navegador. Recarga la página para intentarlo de nuevo.',
  broke:m=>`Ha habido un problema con la búsqueda (${m}). Recarga la página para intentarlo de nuevo.`,ready:'Preparando la búsqueda.',
- save:'Guardar imagen',cancel:'Cancelar',pick:'Elige hasta 4 mundos',picked:n=>`${n} de 4 elegidos`,making:'Creando la imagen…',saveFail:'No se ha podido crear la imagen. Inténtalo de nuevo.',savePick:'Guardar',pickOne:'Elegir la semilla',shape:'Forma',bio:'Biomas',centre:(x,z)=>`Centro en X ${x}, Z ${z}`,details:'Detalles',copy:'Copiar semilla',tp:'Copiar /tp',copied:'Copiado',blocked:'No se pudo copiar'}};
+ save:'Guardar imagen',withdraw:'Incluir mi dibujo',mine:'Mi dibujo',cancel:'Cancelar',pick:'Elige hasta 4 mundos',picked:n=>`${n} de 4 elegidos`,making:'Creando la imagen…',saveFail:'No se ha podido crear la imagen. Inténtalo de nuevo.',savePick:'Guardar',pickOne:'Elegir la semilla',shape:'Forma',bio:'Biomas',centre:(x,z)=>`Centro en X ${x}, Z ${z}`,details:'Detalles',copy:'Copiar semilla',tp:'Copiar /tp',copied:'Copiado',blocked:'No se pudo copiar'}};
 let lang=/^es/i.test(navigator.language)?'es':'en';try{const l=localStorage.getItem('draw-a-seed-lang');if(TEXT[l])lang=l}catch{}
 const t=(k,...a)=>{const v=TEXT[lang][k];return typeof v==='function'?v(...a):v};
 const $=i=>document.getElementById(i),G=80,fmt=n=>n.toLocaleString(lang==='es'?'es-ES':'en-US',{useGrouping:'always'});
@@ -204,10 +206,11 @@ function ui(){
  $('about').textContent=t(deep?'aboutD':'aboutQ');
  sizeWords();if(!searching){const c=canResume();$('go').textContent=t(c?'more':deep?'goDeep':'go');$('fresh').hidden=!c}
  const v=+$('ver').value;$('b17').disabled=v<25;$('b18').disabled=v<35;$('b2').disabled=$('b3').disabled=v<16;}
+const pack=g=>Array.from(g,c=>c.toString(36)).join(''),unpack=s=>Uint8Array.from(s,c=>parseInt(c,36)||0);
 const round100=v=>fmt(Math.round(v/100)*100);
 const WIDTHS=[1500,2500,4000,6400,10000]; // the widths as shown
 function sizeWords(){const w=WIDTHS[$('width').selectedIndex];[...$('sizes').options].forEach((o,i)=>{const f=[1,Math.SQRT2,2][i];o.textContent=t('sizeOpts')[i](round100(w/f),round100(w*f))})}
-function save(){try{/* the old name stays in the keys so nobody loses a drawing */localStorage.setItem('draw-a-seed',JSON.stringify({g:Array.from(grid,c=>c.toString(36)).join(''),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,dz:1,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
+function save(){try{/* the old name stays in the keys so nobody loses a drawing */localStorage.setItem('draw-a-seed',JSON.stringify({g:pack(grid),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,dz:1,rg:refGrid&&refGrid.some((c,i)=>c!==grid[i])?pack(refGrid):0,wd:$('withdraw').checked,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
 function mark(){past.push(grid.slice());if(past.length>60)past.shift();next=[]}
 function changed(){show();ui();save();if(searching){stop();say('drew')}}
 
@@ -284,7 +287,7 @@ function start(){
  if(!grid.some(c=>c)){say('empty');return}
  if(!window.ENGINE){say('noEngine');return}
  if(!pool.length)pool=Array.from({length:Math.max(1,Math.min(64,(navigator.hardwareConcurrency||4)-1))},spawn);
- picks=null;const go=canResume();searching=true;if(!go){results=[];count=0;spent=0;sig=mark2()}
+ picks=null;const go=canResume();searching=true;if(!go){results=[];refGrid=grid.slice();count=0;spent=0;sig=mark2()}
  goal();leg=legN=said=0;tick=performance.now();run++;list();$('bar').hidden=false;$('bar').classList.toggle('open',!limit);$('bar').firstChild.style.width='';$('fresh').hidden=true;
  if(deep)navigator.wakeLock?.request('screen').then(l=>{if(searching)lock=l;else l.release()}).catch(()=>{});
  pool.forEach(w=>w.postMessage({t:'go',mc:+$('ver').value,w:+$('width').value,m:+$('reach').value,sz:+$('sizes').value,seen:count,many:pool.length,grid,run,bar:results.length>=KEEP?results[KEEP-1].s:0}));
@@ -294,6 +297,7 @@ $('go').onclick=()=>{if(searching){stop();say(deep?'paused':'stopped',()=>fmt(co
 $('fresh').onclick=()=>{results=[];count=spent=0;sig='';list();start()};
 
 const key=r=>[r.seed,r.x,r.z,r.w,r.mc].join('_'),pc=v=>Math.round(v*100)+'%';
+let refGrid=null; // the drawing these results were found with, even if it is edited later
 let shown=[],picks=null; // what is on screen; picks = keys chosen for a picture, null when not choosing
 function list(){
  if(!picks)shown=results.slice();$('save').hidden=!shown.length||!!picks;
@@ -307,7 +311,7 @@ function nextMap(){if(busy||!window.ENGINE)return;const r=shown.find(r=>!maps[ke
 const sketch=document.createElement('canvas');sketch.width=sketch.height=G;
 function tint(p,n){const im=new ImageData(n,n);for(let i=0;i<n*n;i++){im.data.set(bioRGB[p[i]]||[150,140,110],i*4);im.data[i*4+3]=255}return im}
 function drawMap(k){const c=[...$('list').querySelectorAll('canvas')].find(c=>c.dataset.k===k),p=maps[k];if(!c||!p)return;const x=c.getContext('2d');x.putImageData(tint(p,N),0,0);
- if($('over').checked){paint(sketch.getContext('2d'),grid,130);x.imageSmoothingEnabled=false;x.drawImage(sketch,0,0,N,N)}}
+ if($('over').checked){paint(sketch.getContext('2d'),refGrid||grid,130);x.imageSmoothingEnabled=false;x.drawImage(sketch,0,0,N,N)}}
 $('over').onchange=()=>Object.keys(maps).forEach(drawMap);
 $('list').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const was=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=t('copied')}catch{b.textContent=t('blocked')}setTimeout(()=>b.textContent=was,1400)};
 
@@ -320,19 +324,22 @@ function showPicks(note){$('list').classList.toggle('picking',!!picks);$('pickba
  $('picked').textContent=t(note||(making?'making':picks.length?'picked':'pick'),picks.length);$('pickgo').textContent=t('savePick');$('pickgo').disabled=making||!picks.length}
 function endPick(){picks=null;list();$('save').focus()}
 $('save').onclick=()=>{picks=[];$('save').hidden=true;showPicks()};
-$('pickno').onclick=endPick;
+$('pickno').onclick=endPick;$('withdraw').onchange=()=>save();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&picks&&!making)endPick()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b||!picks||making)return;const k=b.dataset.p;picks=picks.includes(k)?picks.filter(p=>p!==k):[...picks,k].slice(0,4);showPicks()});
 const verName=mc=>{const[a,w,b]=V.find(v=>v[3]===mc)||['','',''];return w?`${a} ${t(w)} ${b}`:a};
 async function picture(rs){
  const px=await Promise.all(rs.map(bigMap));await Promise.all(['600 10px Rubik','400 10px Rubik'].map(f=>document.fonts.load(f))).catch(()=>{});
- const T=1024,P=56,H=150,cols=rs.length===4?2:rs.length,rows=rs.length===4?2:1,c=document.createElement('canvas');
- c.width=P+cols*(T+P);c.height=P+rows*(T+H)+P/4;const x=c.getContext('2d'),m=document.createElement('canvas');m.width=m.height=512;
+ // the drawing comes first; beside a full set of four it fills the height of both rows
+ const T=1024,P=56,H=150,mine=$('withdraw').checked,wide=mine&&rs.length===4,cells=rs.length+(mine&&!wide),cols=cells===4?2:cells,rows=cells===4?2:1,D=wide?2*T+H:T,L=wide?D+P:0;
+ const c=document.createElement('canvas');c.width=P+L+cols*(T+P);c.height=P+rows*(T+H)+P/4;const x=c.getContext('2d'),m=document.createElement('canvas');m.width=m.height=512;
  x.fillStyle='#17191c';x.fillRect(0,0,c.width,c.height);x.imageSmoothingEnabled=false;x.textBaseline='alphabetic';
- rs.forEach((r,i)=>{const X=P+i%cols*(T+P),Y=P+(i/cols|0)*(T+H);
-  m.getContext('2d').putImageData(tint(px[i],512),0,0);x.save();x.beginPath();x.roundRect(X,Y,T,T,28);x.clip();x.drawImage(m,X,Y,T,T);
-  if($('over').checked){paint(sketch.getContext('2d'),grid,130);x.drawImage(sketch,X,Y,T,T)}
-  x.restore();
+ const tile=(X,Y,S,draw)=>{x.save();x.beginPath();x.roundRect(X,Y,S,S,28);x.clip();draw();x.restore()};
+ if(mine)tile(P,P,D,()=>{x.fillStyle='#2b2e34';x.fillRect(P,P,D,D);const k=sketch.getContext('2d');paint(k,refGrid||grid);x.drawImage(sketch,P,P,D,D)});
+ if(mine){x.textAlign='left';x.font='600 58px Rubik, sans-serif';x.fillStyle='#f2f3f4';x.fillText(t('mine'),P+2,P+D+70)}
+ rs.forEach((r,n)=>{const i=n+(mine&&!wide),X=P+L+i%cols*(T+P),Y=P+(i/cols|0)*(T+H);
+  m.getContext('2d').putImageData(tint(px[n],512),0,0);tile(X,Y,T,()=>{x.drawImage(m,X,Y,T,T);
+  if($('over').checked){paint(sketch.getContext('2d'),refGrid||grid,130);x.drawImage(sketch,X,Y,T,T)}});
   // watermark, inside the map so that it stays when the picture is cropped
   x.textAlign='right';x.font='600 38px Rubik, sans-serif';x.lineJoin='round';x.lineWidth=7;x.strokeStyle='#0007';x.fillStyle='#ffffffd9';
   x.strokeText('doodleseed.app',X+T-28,Y+T-30);x.fillText('doodleseed.app',X+T-28,Y+T-30);
@@ -349,7 +356,7 @@ $('pickgo').onclick=async()=>{const rs=picks.map(k=>shown.find(r=>key(r)===k)).f
 $('width').value='4096';$('reach').value='2';$('sizes').value='2';
 let old=null;try{old=JSON.parse(localStorage.getItem('draw-a-seed'))}catch{}
 if(old?.g?.length===G*G){if(!old.dz)old.z=2; // saved before half to double became the default
- grid=Uint8Array.from(old.g,c=>parseInt(c,36)||0);for(const[i,k]of[['ver','v'],['width','w'],['reach','r'],['sizes','z']]){$(i).value=old[k]??0;if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
+ grid=unpack(old.g);refGrid=old.rg?.length===G*G?unpack(old.rg):grid.slice();$('withdraw').checked=old.wd===true;for(const[i,k]of[['ver','v'],['width','w'],['reach','r'],['sizes','z']]){$(i).value=old[k]??0;if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
  results=(Array.isArray(old.results)?old.results:[]).filter(r=>/^-?\d+$/.test(r.seed)&&[r.x,r.z,r.w,r.mc,r.s,r.shape,r.bio].every(Number.isFinite))}else preset('island');
 // ---- language --------------------------------------------------------------
 function words(){document.documentElement.lang=lang;document.title=t('tab');
