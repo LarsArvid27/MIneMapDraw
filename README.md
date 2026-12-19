@@ -23,6 +23,7 @@ The site is plain files, with no build step.
 | `index.html` | The page, its styles and its code |
 | `engine.js` | The compiled seed search engine |
 | `fonts.css` | The font, embedded |
+| `icon.svg`, `icon-32.png`, `icon-180.png` | The site icon |
 | `engine/engine.c` | Source of the search engine |
 | `engine/build.sh` | Rebuilds `engine.js` after changing `engine.c` |
 | `engine/test.mjs` | Checks the engine for every Minecraft version: `node engine/test.mjs` |
