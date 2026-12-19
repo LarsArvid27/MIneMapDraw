@@ -4,6 +4,7 @@ Paint a rough Minecraft world map and find real seeds that look like it.
 
 - Ocean, land and biome brushes, with a brush size slider, fill, undo and starter shapes
 - Quick search (1 minute) or deep search (10 minutes to 8 hours, or until you stop it), which you can pause and resume
+- Can also try the shape smaller or bigger, from half to double the map width
 - English and Spanish
 - Java Edition 1.12.2 to 26.4
 - Runs entirely in the browser, with no server

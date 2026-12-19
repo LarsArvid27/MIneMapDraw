@@ -86,6 +86,7 @@ footer p{font-size:14px;max-width:75ch;margin-bottom:6px}footer a{color:inherit}
   <label><span data-i="preset"></span><select id="preset"><option value=""></option><option value="island"></option><option value="twins"></option><option value="lake"></option><option value="isles"></option><option value="split"></option></select></label>
   <label><span data-i="version"></span><select id="ver"></select></label>
   <label><span data-i="width"></span><select id="width"><option value="1536"></option><option value="2560"></option><option value="4096"></option><option value="6400"></option><option value="10240"></option></select></label>
+  <label><span data-i="sizes"></span><select id="sizes"><option value="0"></option><option value="1"></option><option value="2"></option></select></label>
   <label><span data-i="reach"></span><select id="reach"><option value="0"></option><option value="2"></option><option value="12"></option></select></label>
  </div></details>
 </div>
@@ -103,12 +104,12 @@ footer p{font-size:14px;max-width:75ch;margin-bottom:6px}footer a{color:inherit}
 const TEXT={
 en:{title:'Draw a seed',intro:'Paint where you want oceans and biomes, then find a Minecraft seed that looks like it. Empty spots can be anything.',
  size:'Brush size',fill:'Fill',undo:'Undo',redo:'Redo',clear:'Clear',quick:'Quick search',deep:'Deep search',long:'Search for',fresh:'Start over',options:'Options',
- preset:'Start from a shape',version:'Minecraft Java version',width:'Map width',reach:'Where it can be',found:'Closest worlds',over:'Show my drawing on top',
+ preset:'Start from a shape',version:'Minecraft Java version',width:'Map width',sizes:'Sizes to try',reach:'Where it can be',found:'Closest worlds',over:'Show my drawing on top',
  none:'Matches will appear here, best first.',
  foot1:'“Shape” is how much land and water lines up. “Biomes” is how many painted biomes are the same type. Everything runs on your device. Bedrock worlds can differ, so check the seed there first.',
  foot2:'Biome generation:',foot3:'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.',
  biomes:['Eraser','Ocean','Warm ocean','Frozen ocean','Any land','Plains','Forest','Dark forest','Taiga','Snowy','Mountains','Desert','Savanna','Badlands','Jungle','Swamp','Mushroom','Cherry grove','Dappled forest'],
- presets:['Choose one','Island, four climates','Two continents','Inland sea','Archipelago','Snow to desert'],longs:['10 minutes','30 minutes','1 hour','3 hours','8 hours','Until I stop it'],reaches:['Exactly at 0, 0','Close to 0, 0','Further out (better matches)'],
+ presets:['Choose one','Island, four climates','Two continents','Inland sea','Archipelago','Snow to desert'],longs:['10 minutes','30 minutes','1 hour','3 hours','8 hours','Until I stop it'],sizeOpts:[()=>'Only the map width',(a,b)=>`A bit smaller or bigger (${a} to ${b})`,(a,b)=>`From half to double (${a} to ${b})`],wide:w=>`${w} blocks wide`,reaches:['Exactly at 0, 0','Close to 0, 0','Further out (better matches)'],
  and:'and',to:'to',blocks:'blocks',canvas:'Drawing area, north is up',brush:'Brush',mode:'Search length',mapOf:'Biome map of seed',
  aboutQ:'Stops after one minute.',aboutD:'Finds closer matches. You can pause and continue later. Keep this page open and your computer awake.',
  go:'Find seeds',goDeep:'Start deep search',more:'Keep searching',stop:'Stop',pause:'Pause',
@@ -120,12 +121,12 @@ en:{title:'Draw a seed',intro:'Paint where you want oceans and biomes, then find
  shape:'Shape',bio:'Biomes',centre:(x,z)=>`Centre at X ${x}, Z ${z}`,details:'Details',copy:'Copy seed',tp:'Copy /tp',copied:'Copied',blocked:'Could not copy'},
 es:{title:'Dibuja una semilla',intro:'Pinta dónde quieres océanos y biomas y encuentra una semilla de Minecraft que se parezca. Las zonas vacías pueden ser cualquier cosa.',
  size:'Tamaño del pincel',fill:'Rellenar',undo:'Deshacer',redo:'Rehacer',clear:'Borrar todo',quick:'Rápida',deep:'Profunda',long:'Buscar durante',fresh:'Empezar de cero',options:'Opciones',
- preset:'Empezar con una forma',version:'Versión de Minecraft Java',width:'Ancho del mapa',reach:'Dónde puede estar',found:'Mundos más parecidos',over:'Mostrar mi dibujo encima',
+ preset:'Empezar con una forma',version:'Versión de Minecraft Java',width:'Ancho del mapa',sizes:'Tamaños que probar',reach:'Dónde puede estar',found:'Mundos más parecidos',over:'Mostrar mi dibujo encima',
  none:'Los resultados aparecerán aquí, del más al menos parecido.',
  foot1:'«Forma» indica cuánta tierra y agua coincide. «Biomas» indica cuántos de los biomas pintados son del mismo tipo. Todo se ejecuta en tu dispositivo. Los mundos de Bedrock pueden variar, así que comprueba antes la semilla allí.',
  foot2:'Generación de biomas:',foot3:'No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado con ellos.',
  biomes:['Goma','Océano','Océano cálido','Océano helado','Cualquier tierra','Llanura','Bosque','Bosque oscuro','Taiga','Nieve','Montañas','Desierto','Sabana','Badlands','Jungla','Pantano','Champiñones','Cerezos','Bosque otoñal'],
- presets:['Elige una','Isla con cuatro climas','Dos continentes','Mar interior','Archipiélago','De la nieve al desierto'],longs:['10 minutos','30 minutos','1 hora','3 horas','8 horas','Hasta que la pare'],reaches:['Justo en 0, 0','Cerca de 0, 0','Más lejos (se parecen más)'],
+ presets:['Elige una','Isla con cuatro climas','Dos continentes','Mar interior','Archipiélago','De la nieve al desierto'],longs:['10 minutos','30 minutos','1 hora','3 horas','8 horas','Hasta que la pare'],sizeOpts:[()=>'Solo el ancho del mapa',(a,b)=>`Algo más pequeño o más grande (${a} a ${b})`,(a,b)=>`De la mitad al doble (${a} a ${b})`],wide:w=>`${w} bloques de ancho`,reaches:['Justo en 0, 0','Cerca de 0, 0','Más lejos (se parecen más)'],
  and:'y',to:'a',blocks:'bloques',canvas:'Zona de dibujo, el norte está arriba',brush:'Pincel',mode:'Duración de la búsqueda',mapOf:'Mapa de biomas de la semilla',
  aboutQ:'Se para al cabo de un minuto.',aboutD:'Encuentra mundos más parecidos. Puedes pausarla y seguir más tarde. Deja esta página abierta y el ordenador encendido.',
  go:'Buscar semillas',goDeep:'Iniciar búsqueda profunda',more:'Seguir buscando',stop:'Parar',pause:'Pausar',
@@ -170,9 +171,12 @@ function ui(){
  $('fill').setAttribute('aria-pressed',filling);
  $('quick').setAttribute('aria-pressed',!deep);$('deep').setAttribute('aria-pressed',deep);$('long-l').hidden=!deep;
  $('about').textContent=t(deep?'aboutD':'aboutQ');
- if(!searching){const c=canResume();$('go').textContent=t(c?'more':deep?'goDeep':'go');$('fresh').hidden=!c}
+ sizeWords();if(!searching){const c=canResume();$('go').textContent=t(c?'more':deep?'goDeep':'go');$('fresh').hidden=!c}
  const v=+$('ver').value;$('b17').disabled=v<25;$('b18').disabled=v<35;$('b2').disabled=$('b3').disabled=v<16;}
-function save(){try{localStorage.setItem('draw-a-seed',JSON.stringify({g:Array.from(grid,c=>c.toString(36)).join(''),v:$('ver').value,w:$('width').value,r:$('reach').value,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
+const round100=v=>fmt(Math.round(v/100)*100);
+const WIDTHS=[1500,2500,4000,6400,10000]; // the widths as shown
+function sizeWords(){const w=WIDTHS[$('width').selectedIndex];[...$('sizes').options].forEach((o,i)=>{const f=[1,Math.SQRT2,2][i];o.textContent=t('sizeOpts')[i](round100(w/f),round100(w*f))})}
+function save(){try{localStorage.setItem('draw-a-seed',JSON.stringify({g:Array.from(grid,c=>c.toString(36)).join(''),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
 function mark(){past.push(grid.slice());if(past.length>60)past.shift();next=[]}
 function changed(){show();ui();save();if(searching){stop();say('drew')}}
 
@@ -199,24 +203,26 @@ addEventListener('keydown',e=>{if(e.target.matches('select,input'))return;if(e.k
 $('quick').onclick=()=>setMode(false);$('deep').onclick=()=>setMode(true);$('long').onchange=()=>{goal();ui();save()};
 function setMode(d){deep=d;goal();ui();save()}
 $('preset').onchange=e=>{if(e.target.value){mark();preset(e.target.value);e.target.value='';changed()}};
-for(const i of['ver','width','reach'])$(i).onchange=()=>{ui();if($('b'+brush).disabled){brush=1;ui()}if(searching){stop();say('set')}save()};
+for(const i of['ver','width','sizes','reach'])$(i).onchange=()=>{ui();if($('b'+brush).disabled){brush=1;ui()}if(searching){stop();say('set')}save()};
 
 // ---- workers -------------------------------------------------------------
 function workerMain(){
- let e,mc=-1,on=false,bar=0,base,run=0;const GOLD=0x9e3779b97f4a7c15n,M64=(1n<<64n)-1n,no=()=>0;let N=4096;
+ let e,mc=-1,on=false,bar=0,base,run=0,seen=0,many=1;const GOLD=0x9e3779b97f4a7c15n,M64=(1n<<64n)-1n,no=()=>0;let N=256; // seeds per turn, adjusted so that a turn takes about 60 ms
  const lo=s=>Number(s&0xffffffffn)|0,hi=s=>Number(s>>32n&0xffffffffn)|0;
  const ready=WebAssembly.instantiate(Uint8Array.from(atob(ENGINE),c=>c.charCodeAt(0)),{wasi_snapshot_preview1:{fd_close:no,fd_fdstat_get:no,fd_seek:no,fd_write:no,proc_exit(){throw Error('engine stopped')}}}).then(r=>{e=r.instance.exports;e._initialize()});
  const ch=new MessageChannel();ch.port1.onmessage=()=>guard(step);
  const guard=f=>{try{f()}catch(x){on=false;postMessage({t:'error',m:String(x.message||x)})}};
- function step(){if(!on)return;const k=e.run(lo(base),hi(base),N);base=(base+GOLD*BigInt(N))&M64;
+ function step(){if(!on)return;const t0=performance.now(),n=N,k=e.run(lo(base),hi(base),n,bar,seen);seen+=n*many;base=(base+GOLD*BigInt(n))&M64;
+  N=Math.max(32,Math.min(4096,Math.round(n*Math.min(4,60/Math.max(1,performance.now()-t0)))));
   const i=new Int32Array(e.memory.buffer,e.resPtr(),k*8),f=new Float32Array(e.memory.buffer,e.resPtr(),k*8),out=[];
-  for(let j=0;j<k;j++){const o=j*8;if(f[o+4]>bar)out.push({seed:BigInt.asIntN(64,(BigInt(i[o+1]>>>0)<<32n)|BigInt(i[o]>>>0)).toString(),x:i[o+2],z:i[o+3],s:f[o+4],shape:f[o+5],bio:f[o+6]})}
-  postMessage({t:'step',n:N,out,run});ch.port2.postMessage(0)}
- const use=v=>{if(v!==mc){e.setup(v);mc=v;N=v>21?4096:1024}}; // 1.17 and older are slower per seed
+  for(let j=0;j<k;j++){const o=j*8;if(f[o+4]>bar)out.push({seed:BigInt.asIntN(64,(BigInt(i[o+1]>>>0)<<32n)|BigInt(i[o]>>>0)).toString(),x:i[o+2],z:i[o+3],s:f[o+4],shape:f[o+5],bio:f[o+6],w:i[o+7]})}
+  postMessage({t:'step',n,out,run});ch.port2.postMessage(0)}
+ const use=v=>{if(v!==mc){e.setup(v);mc=v}};
  onmessage=async({data:d})=>{try{await ready}catch(x){postMessage({t:'error',m:String(x.message||x)});return}guard(()=>{
-  if(d.t==='go'){use(d.mc);new Uint8Array(e.memory.buffer,e.targetPtr(),6400).set(d.grid);e.setTarget(d.w,d.m);
+  if(d.t==='go'){use(d.mc);new Uint8Array(e.memory.buffer,e.targetPtr(),6400).set(d.grid);e.setTarget(d.w,d.m,d.sz);N=256;seen=d.seen;many=d.many; // seeds checked by all workers together, roughly
+  
    const r=crypto.getRandomValues(new Uint32Array(2));base=(BigInt(r[0])<<32n)|BigInt(r[1]);bar=d.bar;run=d.run;const was=on;on=true;if(!was)ch.port2.postMessage(0)}
-  if(d.t==='stop')on=false;if(d.t==='bar')bar=d.v;
+  if(d.t==='stop')on=false;if(d.t==='bar'){bar=d.v;seen=d.seen}
   if(d.t==='map'){const keep=mc;use(d.mc);const s=BigInt.asUintN(64,BigInt(d.seed));e.render(lo(s),hi(s),d.x,d.z,d.w,d.n);
    postMessage({t:'map',key:d.key,px:new Uint8Array(e.memory.buffer,e.imgPtr(),d.n*d.n).slice()});if(on&&keep!==mc&&keep>=0)use(keep)}})};
 }
@@ -224,7 +230,7 @@ let pool=[],maps={},run=0,mapper=null,lock=null;const N=256,KEEP=12;let busy=nul
 function spawn(){const u=URL.createObjectURL(new Blob(['const ENGINE="',window.ENGINE,'";(',workerMain.toString(),')()'],{type:'text/javascript'}));
  const w=new Worker(u);w.onmessage=onMsg;w.onerror=()=>fail('noStart');return w}
 function fail(...m){stop();say(...m)}
-const mark2=()=>{let h=5381;for(const c of grid)h=Math.imul(h,33)^c;return[h>>>0,$('ver').value,$('width').value,$('reach').value].join('_')};
+const mark2=()=>{let h=5381;for(const c of grid)h=Math.imul(h,33)^c;return[h>>>0,$('ver').value,$('width').value,$('reach').value,...(+$('sizes').value?[$('sizes').value]:[])].join('_')};
 function canResume(){return results.length>0&&sig===mark2()}
 function goal(){limit=deep?+$('long').value:60}
 const span=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':fmt(Math.round(s/360)/10)+' h';
@@ -237,8 +243,8 @@ function onMsg({data:d}){
  if(now-said>250){said=now;say('count',()=>fmt(count),()=>span(spent),()=>fmt(Math.round(legN/Math.max(leg,.5)/100)*100),()=>limit?span(Math.max(0,limit-leg)):'');
   $('bar').firstChild.style.width=limit?Math.min(100,leg/limit*100)+'%':''}
  let hit=false;for(const r of d.out){if(results.length>=KEEP&&r.s<=results[KEEP-1].s||results.some(q=>q.seed===r.seed))continue;
-  results.push({...r,mc:+$('ver').value,w:+$('width').value});results.sort((a,b)=>b.s-a.s);results.length=Math.min(KEEP,results.length);hit=true}
- if(hit){if(results.length>=KEEP)pool.forEach(w=>w.postMessage({t:'bar',v:results[KEEP-1].s}));later()}
+  results.push({...r,mc:+$('ver').value,sz:+$('sizes').value});results.sort((a,b)=>b.s-a.s);results.length=Math.min(KEEP,results.length);hit=true}
+ if(hit){if(results.length>=KEEP)pool.forEach(w=>w.postMessage({t:'bar',v:results[KEEP-1].s,seen:count}));later()}
  if(limit&&leg>=limit){stop();say('done',()=>fmt(count),()=>span(spent))}}
 let said=0,legN=0;setInterval(()=>{if(searching)save()},15000);
 let timer=0;function later(){if(!timer)timer=setTimeout(()=>{timer=0;list();save()},400)}
@@ -249,7 +255,7 @@ function start(){
  const go=canResume();searching=true;if(!go){results=[];count=0;spent=0;sig=mark2()}
  goal();leg=legN=said=0;tick=performance.now();run++;list();$('bar').hidden=false;$('bar').classList.toggle('open',!limit);$('bar').firstChild.style.width='';$('fresh').hidden=true;
  if(deep)navigator.wakeLock?.request('screen').then(l=>{if(searching)lock=l;else l.release()}).catch(()=>{});
- pool.forEach(w=>w.postMessage({t:'go',mc:+$('ver').value,w:+$('width').value,m:+$('reach').value,grid,run,bar:results.length>=KEEP?results[KEEP-1].s:0}));
+ pool.forEach(w=>w.postMessage({t:'go',mc:+$('ver').value,w:+$('width').value,m:+$('reach').value,sz:+$('sizes').value,seen:count,many:pool.length,grid,run,bar:results.length>=KEEP?results[KEEP-1].s:0}));
  $('go').textContent=t(deep?'pause':'stop');$('go').classList.add('on');say('ready')}
 function stop(){searching=false;pool.forEach(w=>w.postMessage({t:'stop'}));$('go').classList.remove('on');$('bar').hidden=true;lock?.release().catch(()=>{});lock=null;ui();save()}
 $('go').onclick=()=>{if(searching){stop();say(deep?'paused':'stopped',()=>fmt(count),()=>span(spent))}else start()};
@@ -259,7 +265,7 @@ const key=r=>[r.seed,r.x,r.z,r.w,r.mc].join('_'),pc=v=>Math.round(v*100)+'%';
 function list(){
  const open=new Set([...$('list').querySelectorAll('details[open]')].map(d=>d.dataset.d));
  $('none').hidden=results.length>0;
- $('list').innerHTML=results.map(r=>`<article><canvas width="${N}" height="${N}" data-k="${key(r)}" role="img" aria-label="${t('mapOf')} ${r.seed}"></canvas><div class="num">${r.seed}</div><p>${t('shape')} ${pc(r.shape)}${r.bio>=0?` · ${t('bio')} ${pc(r.bio)}`:''}</p><div class="acts"><button data-copy="${r.seed}">${t('copy')}</button></div><details data-d="${r.seed}"${open.has(r.seed)?' open':''}><summary>${t('details')}</summary><p>${t('centre',fmt(r.x),fmt(r.z))}</p><div class="acts"><button data-copy="/tp @s ${r.x} 150 ${r.z}">${t('tp')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.chunkbase.com/apps/seed-map#seed=${r.seed}&dimension=overworld&x=${r.x}&z=${r.z}">Chunkbase</a></div></details></article>`).join('');
+ $('list').innerHTML=results.map(r=>`<article><canvas width="${N}" height="${N}" data-k="${key(r)}" role="img" aria-label="${t('mapOf')} ${r.seed}"></canvas><div class="num">${r.seed}</div><p>${t('shape')} ${pc(r.shape)}${r.bio>=0?` · ${t('bio')} ${pc(r.bio)}`:''}${r.sz?`<br>${t('wide',round100(r.w))}`:''}</p><div class="acts"><button data-copy="${r.seed}">${t('copy')}</button></div><details data-d="${r.seed}"${open.has(r.seed)?' open':''}><summary>${t('details')}</summary><p>${t('centre',fmt(r.x),fmt(r.z))}</p><div class="acts"><button data-copy="/tp @s ${r.x} 150 ${r.z}">${t('tp')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.chunkbase.com/apps/seed-map#seed=${r.seed}&dimension=overworld&x=${r.x}&z=${r.z}">Chunkbase</a></div></details></article>`).join('');
  const live=new Set(results.map(key));for(const k in maps)if(!live.has(k))delete maps[k];
  Object.keys(maps).forEach(drawMap);nextMap()}
 // results change fast early on, so only ever ask for one map, the best one still missing
@@ -273,7 +279,7 @@ $('list').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return
 
 $('width').value='4096';$('reach').value='2';
 let old=null;try{old=JSON.parse(localStorage.getItem('draw-a-seed'))}catch{}
-if(old?.g?.length===G*G){grid=Uint8Array.from(old.g,c=>parseInt(c,36)||0);for(const[i,k]of[['ver','v'],['width','w'],['reach','r']]){$(i).value=old[k];if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
+if(old?.g?.length===G*G){grid=Uint8Array.from(old.g,c=>parseInt(c,36)||0);for(const[i,k]of[['ver','v'],['width','w'],['reach','r'],['sizes','z']]){$(i).value=old[k]??0;if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
  results=(Array.isArray(old.results)?old.results:[]).filter(r=>/^-?\d+$/.test(r.seed)&&[r.x,r.z,r.w,r.mc,r.s,r.shape,r.bio].every(Number.isFinite))}else preset('island');
 // ---- language --------------------------------------------------------------
 function words(){document.documentElement.lang=lang;document.title=t('title');
@@ -282,7 +288,7 @@ function words(){document.documentElement.lang=lang;document.title=t('title');
  for(const b of $('brushes').children)b.lastChild.textContent=t('biomes')[b.dataset.b];
  for(const[i,k]of[['preset','presets'],['long','longs'],['reach','reaches']])[...$(i).options].forEach((o,n)=>o.textContent=t(k)[n]);
  [...$('ver').options].forEach((o,n)=>{const[a,w,b]=V[n];o.textContent=w?`${a} ${t(w)} ${b}`:a});
- const W=[1500,2500,4000,6400,10000];[...$('width').options].forEach((o,n)=>o.textContent=fmt(W[n])+' '+t('blocks'));
+ [...$('width').options].forEach((o,n)=>o.textContent=fmt(WIDTHS[n])+' '+t('blocks'));
  $('draw').setAttribute('aria-label',t('canvas'));$('brushes').setAttribute('aria-label',t('brush'));$('mode').setAttribute('aria-label',t('mode'));
  if(searching)$('go').textContent=t(deep?'pause':'stop');if(said1)say(...said1);ui();list()}
 $('lang').onclick=e=>{const l=e.target.dataset.l;if(l&&l!==lang){lang=l;try{localStorage.setItem('draw-a-seed-lang',l)}catch{}words()}};

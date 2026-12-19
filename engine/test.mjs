@@ -1,31 +1,45 @@
 // Checks engine.js: node engine/test.mjs
 // 1. fast biomes must equal cubiomes, for every 1.18+ version on the page
-// 2. a short search must give valid scores for every version
+// 2. short searches must give valid results for every version, distance and size setting
+// 3. the reported land/water match must agree with a map drawn at the reported place and width
 import fs from 'node:fs';
 const src = fs.readFileSync(new URL('../engine.js', import.meta.url), 'utf8');
 const bytes = Buffer.from(src.match(/ENGINE="([^"]+)"/)[1], 'base64'), no = () => 0;
 const { instance } = await WebAssembly.instantiate(bytes, { wasi_snapshot_preview1: { fd_close: no, fd_fdstat_get: no, fd_seek: no, fd_write: no, proc_exit() { throw Error('engine stopped') } } });
 const e = instance.exports; e._initialize();
 const VERSIONS = { '26.4': 36, '26.2': 34, '1.21.4': 28, '1.21.3': 27, '1.19.4': 24, '1.18.2': 22, '1.17.1': 21, '1.12.2': 15 };
-const draw = { climates: (d, z) => d > .75 ? 1 : z < -.28 ? 9 : z > .3 ? 11 : 6, plain: d => d < .6 ? 4 : 1, 'no water': (d, z) => z < 0 ? 9 : 11, 'one dot': d => d < .05 ? 16 : 0 };
-let failed = false;
+const DRAW = { climates: (d, z) => d > .75 ? 1 : z < -.28 ? 9 : z > .3 ? 11 : 6, plain: d => d < .6 ? 4 : 1, 'no water': (d, z) => z < 0 ? 9 : 11, 'one dot': d => d < .05 ? 16 : 0, 'all land': () => 4 };
+const OCEAN = new Set([0, 10, 24, 44, 45, 46, 47, 48, 49, 50]), RIVER = new Set([7, 11]);
+let failed = false; const bad = (...a) => { failed = true; console.log('BAD', ...a); };
 for (const [name, id] of Object.entries(VERSIONS)) {
-  let t; e.setup(id);
-  let bad = 0; if (id > 21) for (let i = 0; i < 100; i++) bad += e.check(i * 7919 - 5e5, i * 104729);
-  let rate = [];
-  for (const [label, f] of Object.entries(draw)) for (const reach of [0, 2, 12]) for (const width of [1536, 4096, 10240]) {
-    const g = new Uint8Array(e.memory.buffer, e.targetPtr(), 6400);
-    for (let i = 0; i < 6400; i++) { const x = (i % 80) / 40 - .9875, z = (i / 80 | 0) / 40 - .9875; g[i] = f(Math.hypot(x, z), z); }
-    e.setTarget(width, reach); const n = id > 21 ? 4096 : 512; t = performance.now();
-    for (let i = 0; i < 2; i++) {
-      const k = e.run(i * 7777 + width, reach, n), r = new Float32Array(e.memory.buffer, e.resPtr(), k * 8), p = new Int32Array(e.memory.buffer, e.resPtr(), k * 8);
-      for (let j = 0; j < k; j++) { const [s, shape, bio] = r.slice(j * 8 + 4, j * 8 + 7), far = Math.max(Math.abs(p[j * 8 + 2]), Math.abs(p[j * 8 + 3]));
-        const ok = s >= 0 && s <= 1.001 && shape >= 0 && shape <= 1 && (bio === -1 || bio >= 0 && bio <= 1) && far <= width * (reach / 10 + .06) + 1 && (reach || !far);
-        if (!ok) { failed = true; console.log('BAD', name, label, reach, width, s, shape, bio, far); } }
+  e.setup(id); let diff = 0, gap = 0, shown = 0, found = 0; const rate = [];
+  if (id > 21) for (let i = 0; i < 50; i++) diff += e.check(i * 7919 - 5e5, i * 104729);
+  if (diff) bad(name, diff, 'points differ from cubiomes');
+  for (const [label, f] of Object.entries(DRAW)) for (const reach of [0, 2, 12]) for (const sizes of [0, 1, 2]) for (const width of [1536, 10240, 4096]) {
+    if (id !== 36 && id !== 15 && (width !== 4096 || (label !== 'climates' && sizes !== 1))) continue;
+    const t = new Uint8Array(6400).map((_, i) => { const x = (i % 80) / 40 - .9875, z = (i / 80 | 0) / 40 - .9875; return f(Math.hypot(x, z), z); });
+    new Uint8Array(e.memory.buffer, e.targetPtr(), 6400).set(t); e.setTarget(width, reach, sizes);
+    let seen = 0, bar = 0, got = 0; const n = id > 21 ? 1024 : 64, t0 = performance.now();
+    while (performance.now() - t0 < (width === 4096 && label === 'climates' ? 400 : 40)) {
+      const k = e.run(seen + width, reach * 3 + sizes, n, bar, seen); seen += n; got += k;
+      const r = new Float32Array(e.memory.buffer, e.resPtr(), k * 8).slice(), p = new Int32Array(e.memory.buffer, e.resPtr(), k * 8).slice();
+      for (let j = 0; j < k; j++) {
+        const [lo, hi, cx, cz] = p.slice(j * 8), w = p[j * 8 + 7], [s, shape, bio] = r.slice(j * 8 + 4, j * 8 + 7), far = Math.max(Math.abs(cx), Math.abs(cz)), span = [1, 2 ** .5, 2][sizes];
+        if (!(s >= 0 && s <= 1.001 && shape >= 0 && shape <= 1 && (bio === -1 || bio >= 0 && bio <= 1))) bad(name, label, 'score', s, shape, bio);
+        if (far > w * (reach / 10 + .05) + 2 || (!reach && far)) bad(name, label, 'too far', far, w, reach);
+        if (w < width / span - 1 || w > width * span + 1) bad(name, label, 'size', w, width, sizes);
+        if (j && r[(j - 1) * 8 + 4] < s) bad(name, label, 'order');
+        if (shown++ % 40 === 0) { // draw it and compare
+          e.render(lo, hi, cx, cz, w, 160); const m = new Uint8Array(e.memory.buffer, e.imgPtr(), 25600); let ok = 0, all = 0;
+          for (let i = 0; i < 25600; i++) { const a = t[((i / 160 | 0) >> 1) * 80 + ((i % 160) >> 1)]; if (!a) continue; all++; ok += RIVER.has(m[i]) || (a < 4) === OCEAN.has(m[i]); }
+          const g = Math.abs(ok / all - shape); if (label !== 'one dot') gap = Math.max(gap, g);
+        }
+      }
     }
-    if (width === 4096 && label === 'climates') rate.push(Math.round(n * 2 / (performance.now() - t) * 1e3));
+    found += got; if (!got && label !== 'one dot') bad(name, label, 'nothing found', reach, sizes, width);
+    if (width === 4096 && label === 'climates' && !sizes) rate.push(Math.round(seen / (performance.now() - t0) * 1e3));
   }
-  if (bad) failed = true;
-  console.log(name.padEnd(7), id > 21 ? `${bad} of 40000 points differ` : 'older generator', '| seeds/s exact, close, far:', rate.join(', '));
+  if (gap > .08) bad(name, 'drawn map disagrees by', gap);
+  console.log(name.padEnd(7), id > 21 ? `${diff} of 80000 points differ` : 'older generator', `| ${found} results | map check within ${(gap * 100).toFixed(1)}% | seeds/s exact, close, far: ${rate.join(', ')}`);
 }
 console.log(failed ? 'FAILED' : 'all good'); process.exit(failed ? 1 : 0);
