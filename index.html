@@ -249,7 +249,7 @@ let pool=[],maps={},run=0,mapper=null,lock=null;const N=256,KEEP=12;let busy=nul
 function spawn(){const u=URL.createObjectURL(new Blob(['const ENGINE="',window.ENGINE,'";(',workerMain.toString(),')()'],{type:'text/javascript'}));
  const w=new Worker(u);w.onmessage=onMsg;w.onerror=()=>fail('noStart');return w}
 function fail(...m){stop();say(...m)}
-const mark2=()=>{let h=5381;for(const c of grid)h=Math.imul(h,33)^c;return[h>>>0,$('ver').value,$('width').value,$('reach').value,...(+$('sizes').value?[$('sizes').value]:[])].join('_')};
+const mark2=()=>{let h=5381;for(const c of grid)h=Math.imul(h,33)^c;return[h>>>0,$('ver').value,$('width').value,$('reach').value,$('sizes').value,'v2'].join('_')}; // raise v2 when scoring changes, so old and new scores never mix
 function canResume(){return results.length>0&&sig===mark2()}
 function goal(){limit=deep?+$('long').value:60}
 const span=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':fmt(Math.round(s/360)/10)+' h';

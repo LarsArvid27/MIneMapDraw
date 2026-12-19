@@ -8,7 +8,7 @@ const bytes = Buffer.from(src.match(/ENGINE="([^"]+)"/)[1], 'base64'), no = () =
 const { instance } = await WebAssembly.instantiate(bytes, { wasi_snapshot_preview1: { fd_close: no, fd_fdstat_get: no, fd_seek: no, fd_write: no, proc_exit() { throw Error('engine stopped') } } });
 const e = instance.exports; e._initialize();
 const VERSIONS = { '26.4': 36, '26.2': 34, '1.21.4': 28, '1.21.3': 27, '1.19.4': 24, '1.18.2': 22, '1.17.1': 21, '1.12.2': 15 };
-const DRAW = { climates: (d, z) => d > .75 ? 1 : z < -.28 ? 9 : z > .3 ? 11 : 6, plain: d => d < .6 ? 4 : 1, 'no water': (d, z) => z < 0 ? 9 : 11, 'one dot': d => d < .05 ? 16 : 0, 'all land': () => 4 };
+const DRAW = { climates: (d, z) => d > .75 ? 1 : z < -.28 ? 9 : z > .3 ? 11 : 6, plain: d => d < .6 ? 4 : 1, 'no water': (d, z) => z < 0 ? 9 : 11, 'one dot': d => d < .05 ? 16 : 0, 'all land': () => 4, islands: (d, z, x) => Math.min(Math.hypot(Math.abs(x) - .45, z + .45), Math.hypot(Math.abs(x) - .4, z - .25)) < .28 ? 4 : 1 };
 const OCEAN = new Set([0, 10, 24, 44, 45, 46, 47, 48, 49, 50]), RIVER = new Set([7, 11]);
 let failed = false; const bad = (...a) => { failed = true; console.log('BAD', ...a); };
 for (const [name, id] of Object.entries(VERSIONS)) {
@@ -17,7 +17,7 @@ for (const [name, id] of Object.entries(VERSIONS)) {
   if (diff) bad(name, diff, 'points differ from cubiomes');
   for (const [label, f] of Object.entries(DRAW)) for (const reach of [0, 2, 12]) for (const sizes of [0, 1, 2]) for (const width of [1536, 10240, 4096]) {
     if (id !== 36 && id !== 15 && (width !== 4096 || (label !== 'climates' && sizes !== 1))) continue;
-    const t = new Uint8Array(6400).map((_, i) => { const x = (i % 80) / 40 - .9875, z = (i / 80 | 0) / 40 - .9875; return f(Math.hypot(x, z), z); });
+    const t = new Uint8Array(6400).map((_, i) => { const x = (i % 80) / 40 - .9875, z = (i / 80 | 0) / 40 - .9875; return f(Math.hypot(x, z), z, x); });
     new Uint8Array(e.memory.buffer, e.targetPtr(), 6400).set(t); e.setTarget(width, reach, sizes);
     let seen = 0, bar = 0, got = 0; const n = id > 21 ? 1024 : 64, t0 = performance.now();
     while (performance.now() - t0 < (width === 4096 && label === 'climates' ? 400 : 40)) {

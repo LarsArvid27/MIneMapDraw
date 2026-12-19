@@ -36,7 +36,8 @@ static float cred[NCAT][NCAT];
 static int MC, modern, W[MAXW]={4096}, nW=1, M=2, order1;
 static Generator gen, genL;
 static uint8_t target[G*G], act[CG*CG];
-static float wcat[NCAT], Vk[CG*CG][NCAT], Vf[FG*FG][NCAT];
+static float cw[G*G],                  // how much each drawn cell counts
+  Vk[CG*CG][NCAT], Vf[FG*FG][NCAT];
 static int *lbuf; static size_t lcap;
 
 typedef struct { uint64_t seed; float s; int ox, oz, k; } Cand; // offset in coarse cells, k = which size
@@ -247,7 +248,7 @@ static void packBytes(Scan*S,int nt){
 static void pack(Scan*S,int nt,const int*o,const int*w){ // o = climates, w = 0 first pair only, 1 all of round 2
     memset(pv,0,sizeof pv);
     for(int z=0;z<G;z++)for(int x=0;x<G;x++){int c=target[z*G+x];if(!c)continue;int i=(z*CG/G)*CG+x*CG/G;
-        for(int t=0;t<nt;t++)for(int b=0;b<Q;b++)pv[t][i][b]+=wcat[c]*mar[o[t]][w[t]][b][c];}
+        for(int t=0;t<nt;t++)for(int b=0;b<Q;b++)pv[t][i][b]+=cw[z*G+x]*mar[o[t]][w[t]][b][c];}
     packBytes(S,nt);
 }
 // offsets up to m cells each way around (cx, cz), but never more than M from the middle; f starts at cx-m, cz-m
@@ -318,6 +319,54 @@ static Cand layerScan(const Range*r,int k){
 }
 static void layerFor(Generator*g,int scale,int k,Range*r){int S=CG+2*M;layer(g,scale,PP[k][0]*4,PP[k][0]*4,PP[k][S-1]*4,PP[k][S-1]*4,r);}
 
+// ---- islands ---------------------------------------------------------------
+// Cell by cell, one big landmass can look much like four islands. So the water between separately
+// painted islands counts for more, and every world is checked for islands that have grown together.
+static const float GAP=1.5f, APART=.1f;      // extra weight of that water; share of the score for staying apart
+#define GAPMAX 26                       // widest channel that gets extra weight, in drawn cells
+#define MAXI 12
+static int nIsl, islSize[MAXI+1];       // painted islands that are big enough to matter
+static uint8_t isl[FG*FG], drawn[FG*FG];
+static int isLand(int c){return c>=LAND;}
+// labels connected land; returns how many pieces, sizes in n[]
+static int pieces(const uint8_t*land,int side,int16_t*lab,int*n){
+    static int q[G*G];int k=0;memset(lab,0,side*side*sizeof*lab);
+    for(int i=0;i<side*side;i++){if(!land[i]||lab[i])continue;int a=0,b=0;lab[q[b++]=i]=++k;
+        while(a<b){int c=q[a++],x=c%side,z=c/side;
+            int t[4]={x?c-1:-1,x<side-1?c+1:-1,z?c-side:-1,z<side-1?c+side:-1};
+            for(int j=0;j<4;j++)if(t[j]>=0&&land[t[j]]&&!lab[t[j]])lab[q[b++]=t[j]]=k;}
+        n[k]=b;}
+    return k;
+}
+static void findIslands(void){          // fills isl and multiplies the weight of channels in cw
+    static uint8_t land[G*G];static int16_t lab[G*G];static int n[G*G+1],id[G*G+1];
+    for(int i=0;i<G*G;i++)land[i]=isLand(target[i]);
+    int k=pieces(land,G,lab,n);nIsl=0;memset(islSize,0,sizeof islSize);
+    for(int i=1;i<=k;i++)id[i]=n[i]>=G*G/100&&nIsl<MAXI?++nIsl:0;
+    memset(isl,0,sizeof isl);memset(drawn,0,sizeof drawn);
+    for(int z=0;z<G;z++)for(int x=0;x<G;x++){int i=z*G+x,f=(z*FG/G)*FG+x*FG/G;if(target[i])drawn[f]=1;if(lab[i]&&id[lab[i]])isl[f]=id[lab[i]];}
+    for(int f=0;f<FG*FG;f++)islSize[isl[f]]++;
+    if(nIsl<2)return;
+    static const int D[4][2]={{1,0},{0,1},{1,1},{1,-1}};
+    for(int z=0;z<G;z++)for(int x=0;x<G;x++){int i=z*G+x;if(!isWater(target[i]))continue;float best=0;
+        for(int d=0;d<4;d++){int hit[2]={0,0},len[2]={0,0};float st=d<2?1:1.414f;
+            for(int e=0;e<2;e++)for(int t=1;t<GAPMAX;t++){int X=x+(e?-t:t)*D[d][0],Z=z+(e?-t:t)*D[d][1];if(X<0||Z<0||X>=G||Z>=G)break;
+                if(lab[Z*G+X]){hit[e]=id[lab[Z*G+X]];len[e]=t;break;}}
+            float w=(len[0]+len[1])*st;if(hit[0]&&hit[1]&&hit[0]!=hit[1]&&w<GAPMAX&&1-w/GAPMAX>best)best=1-w/GAPMAX;}
+        if(best>0)cw[i]*=1+GAP*(best*2>1?1:best*2);}
+}
+// share of island pairs that are both there and not joined by land, inside the painted area
+static float apart(const uint8_t*b,int row){
+    static uint8_t land[FG*FG];static int16_t lab[FG*FG];static int n[FG*FG+1];static uint16_t over[MAXI+1][FG*FG+1];
+    for(int z=0;z<FG;z++)for(int x=0;x<FG;x++)land[z*FG+x]=drawn[z*FG+x]&&isLand(b[z*row+x]);
+    int k=pieces(land,FG,lab,n),main[MAXI+1],ok=0,all=0;
+    for(int i=1;i<=nIsl;i++)memset(over[i],0,(k+1)*sizeof**over);
+    for(int f=0;f<FG*FG;f++)if(isl[f]&&lab[f])over[isl[f]][lab[f]]++;
+    for(int i=1;i<=nIsl;i++){int m=0;for(int j=1;j<=k;j++)if(over[i][j]>over[i][m]||!m)m=j;main[i]=m&&over[i][m]*4>=islSize[i]?m:0;}
+    for(int i=1;i<=nIsl;i++)for(int j=i+1;j<=nIsl;j++){all++;ok+=main[i]&&main[j]&&main[i]!=main[j];}
+    return (float)ok/all;
+}
+
 // ---- the fine grid ---------------------------------------------------------
 typedef struct { double cx, cz, w; float s; } Place;
 #define PD 2
@@ -335,6 +384,7 @@ static Place fineAt(uint64_t seed,Place p,int exact,int*bx,int*bz){
         for(int z=0;z<FN;z++)for(int x=0;x<FN;x++)fb[z*FN+x]=catOf[lget(b,&r,X[x],Z[z])];}
     float bs=-1;
     for(int oz=-K;oz<=K;oz++)for(int ox=-K;ox<=K;ox++){if((ox||oz)&&!inReach(p.cx+ox*st,p.cz+oz*st,p.w))continue;float s=fineSum(ox,oz);if(s>bs){bs=s;*bx=ox;*bz=oz;}}
+    if(nIsl>1)bs=(1-APART)*bs+APART*apart(fb+(PD+*bz)*FN+PD+*bx,FN);
     return (Place){p.cx+*bx*st,p.cz+*bz*st,p.w,bs};
 }
 // exact score, then small changes of position and size for as long as they help
@@ -440,13 +490,12 @@ API(setTarget) int setTarget(int width,int margin,int sizes){
     for(int k=0;k<nW;k++){W[k]=lround(width*pow(2,(k-half)/4.));for(int i=0;i<S4;i++)PP[k][i]=cpos(i<CG+2*M?i:CG+2*M-1,W[k]);}
     int n[NCAT]={0},tot=0;
     for(int i=0;i<G*G;i++){if(target[i]>=RIVER)target[i]=0;n[target[i]]++;}
-    float sum=0;
-    for(int c=1;c<NCAT;c++)if(n[c]){wcat[c]=1/sqrtf(n[c]);sum+=n[c]*wcat[c];tot+=n[c];}else wcat[c]=0;
-    wcat[0]=0;if(!tot)return 0;
-    for(int c=1;c<NCAT;c++)wcat[c]/=sum;
+    for(int i=0;i<G*G;i++){int c=target[i];cw[i]=c?1/sqrtf(n[c]):0;tot+=c>0;}
+    if(!tot)return 0;
+    findIslands();float sum=0;for(int i=0;i<G*G;i++)sum+=cw[i];for(int i=0;i<G*G;i++)cw[i]/=sum;
     memset(mine,0,sizeof mine);memset(Vk,0,sizeof Vk);memset(Vf,0,sizeof Vf);memset(act,0,sizeof act);
     for(int z=0;z<G;z++)for(int x=0;x<G;x++){
-        int c=target[z*G+x];if(!c)continue;float w=wcat[c];
+        int c=target[z*G+x];if(!c)continue;float w=cw[z*G+x];
         int i=(z*CG/G)*CG+x*CG/G,f=(z*FG/G)*FG+x*FG/G;act[i]=1;
         for(int a=0;a<NCAT;a++){Vk[i][a]+=w*cred[c][a];Vf[f][a]+=w*cred[c][a];}
     }
