@@ -115,6 +115,7 @@ footer p{font-size:14px;max-width:75ch;margin-bottom:6px}footer a{color:inherit}
  </div>
  <details id="opts"><summary data-i="options"></summary><div>
   <label><span data-i="preset"></span><select id="preset"><option value=""></option><option value="island"></option><option value="twins"></option><option value="lake"></option><option value="isles"></option><option value="split"></option></select></label>
+  <label><span data-i="aim"></span><select id="aim"><option value="2"></option><option value="1"></option><option value="0"></option></select></label>
   <label><span data-i="version"></span><select id="ver"></select></label>
   <label><span data-i="width"></span><select id="width"><option value="1536"></option><option value="2560"></option><option value="4096"></option><option value="6400"></option><option value="10240"></option></select></label>
   <label><span data-i="sizes"></span><select id="sizes"><option value="0"></option><option value="1"></option><option value="2"></option></select></label>
@@ -137,7 +138,7 @@ footer p{font-size:14px;max-width:75ch;margin-bottom:6px}footer a{color:inherit}
 const TEXT={
 en:{title:'Doodleseed',tab:'Doodleseed: draw a map, find the Minecraft seed',kofiT:'Enjoying Doodleseed?',kofiP:'It’s free to use. If it found your world, you can buy me a coffee.',kofiB:'Support on Ko-fi',intro:'Paint where you want oceans and biomes, then find a Minecraft seed that looks like it. Empty spots can be anything.',
  size:'Brush size',fill:'Fill',undo:'Undo',redo:'Redo',clear:'Clear',quick:'Quick search',deep:'Deep search',long:'Search for',fresh:'Start over',options:'Options',
- preset:'Start from a shape',version:'Minecraft Java version',width:'Map width',sizes:'Sizes to try',reach:'Where it can be',found:'Closest worlds',over:'Show my drawing on top',
+ preset:'Start from a shape',aim:'What matters most',aims:['Automatic','Islands and lakes','Exact outline and biomes'],isl:(a,b)=>`Islands ${a} of ${b}`,lak:(a,b)=>`Lakes ${a} of ${b}`,version:'Minecraft Java version',width:'Map width',sizes:'Sizes to try',reach:'Where it can be',found:'Closest worlds',over:'Show my drawing on top',
  none:'Matches will appear here, best first.',
  foot1:'“Shape” is how much land and water lines up. “Biomes” is how many painted biomes are the same type. Everything runs on your device. Bedrock worlds can differ, so check the seed there first.',
  by:'Made by LarsArvid. Questions or ideas:',foot2:'Biome generation:',foot3:'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.',
@@ -154,7 +155,7 @@ en:{title:'Doodleseed',tab:'Doodleseed: draw a map, find the Minecraft seed',kof
  save:'Save image',withdraw:'Include my drawing',mine:'My drawing',cancel:'Cancel',pick:'Choose up to 4 worlds',picked:n=>`${n} of 4 chosen`,making:'Making the image…',saveFail:'The image could not be made. Try again.',savePick:'Save',pickOne:'Choose seed',shape:'Shape',bio:'Biomes',centre:(x,z)=>`Centre at X ${x}, Z ${z}`,details:'Details',copy:'Copy seed',tp:'Copy /tp',copied:'Copied',blocked:'Could not copy'},
 es:{title:'Doodleseed',tab:'Doodleseed: dibuja un mapa y encuentra la semilla de Minecraft',kofiT:'¿Te gusta Doodleseed?',kofiP:'Es gratis. Si ha encontrado tu mundo, puedes invitarme a un café.',kofiB:'Apoyar en Ko-fi',intro:'Pinta dónde quieres océanos y biomas y encuentra una semilla de Minecraft que se parezca. Las zonas vacías pueden ser cualquier cosa.',
  size:'Tamaño del pincel',fill:'Rellenar',undo:'Deshacer',redo:'Rehacer',clear:'Borrar todo',quick:'Rápida',deep:'Profunda',long:'Buscar durante',fresh:'Empezar de cero',options:'Opciones',
- preset:'Empezar con una forma',version:'Versión de Minecraft Java',width:'Ancho del mapa',sizes:'Tamaños que probar',reach:'Dónde puede estar',found:'Mundos más parecidos',over:'Mostrar mi dibujo encima',
+ preset:'Empezar con una forma',aim:'Qué importa más',aims:['Automático','Islas y lagos','Contorno exacto y biomas'],isl:(a,b)=>`Islas ${a} de ${b}`,lak:(a,b)=>`Lagos ${a} de ${b}`,version:'Versión de Minecraft Java',width:'Ancho del mapa',sizes:'Tamaños que probar',reach:'Dónde puede estar',found:'Mundos más parecidos',over:'Mostrar mi dibujo encima',
  none:'Los resultados aparecerán aquí, del más al menos parecido.',
  foot1:'«Forma» indica cuánta tierra y agua coincide. «Biomas» indica cuántos de los biomas pintados son del mismo tipo. Todo se ejecuta en tu dispositivo. Los mundos de Bedrock pueden variar, así que comprueba antes la semilla allí.',
  by:'Hecho por LarsArvid. Dudas o ideas:',foot2:'Generación de biomas:',foot3:'No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado con ellos.',
@@ -210,7 +211,7 @@ const pack=g=>Array.from(g,c=>c.toString(36)).join(''),unpack=s=>Uint8Array.from
 const round100=v=>fmt(Math.round(v/100)*100);
 const WIDTHS=[1500,2500,4000,6400,10000]; // the widths as shown
 function sizeWords(){const w=WIDTHS[$('width').selectedIndex];[...$('sizes').options].forEach((o,i)=>{const f=[1,Math.SQRT2,2][i];o.textContent=t('sizeOpts')[i](round100(w/f),round100(w*f))})}
-function save(){try{/* the old name stays in the keys so nobody loses a drawing */localStorage.setItem('draw-a-seed',JSON.stringify({g:pack(grid),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,dz:1,rg:refGrid&&refGrid.some((c,i)=>c!==grid[i])?pack(refGrid):0,wd:$('withdraw').checked,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
+function save(){try{/* the old name stays in the keys so nobody loses a drawing */localStorage.setItem('draw-a-seed',JSON.stringify({g:pack(grid),v:$('ver').value,w:$('width').value,r:$('reach').value,z:$('sizes').value,a:$('aim').value,dz:1,rg:refGrid&&refGrid.some((c,i)=>c!==grid[i])?pack(refGrid):0,wd:$('withdraw').checked,size,deep,long:$('long').value,sig,count,spent,results}))}catch{}}
 function mark(){past.push(grid.slice());if(past.length>60)past.shift();next=[]}
 function changed(){show();ui();save();if(searching){stop();say('drew')}}
 
@@ -237,7 +238,7 @@ addEventListener('keydown',e=>{if(e.target.matches('select,input'))return;if(e.k
 $('quick').onclick=()=>setMode(false);$('deep').onclick=()=>setMode(true);$('long').onchange=()=>{goal();ui();save()};
 function setMode(d){deep=d;goal();ui();save()}
 $('preset').onchange=e=>{if(e.target.value){mark();preset(e.target.value);e.target.value='';changed()}};
-for(const i of['ver','width','sizes','reach'])$(i).onchange=()=>{ui();if($('b'+brush).disabled){brush=1;ui()}if(searching){stop();say('set')}save()};
+for(const i of['aim','ver','width','sizes','reach'])$(i).onchange=()=>{ui();if($('b'+brush).disabled){brush=1;ui()}if(searching){stop();say('set')}save()};
 
 // ---- workers -------------------------------------------------------------
 function workerMain(){
@@ -248,12 +249,12 @@ function workerMain(){
  const guard=f=>{try{f()}catch(x){on=false;postMessage({t:'error',m:String(x.message||x)})}};
  function step(){if(!on)return;const t0=performance.now(),n=N,k=e.run(lo(base),hi(base),n,bar,seen);seen+=n*many;base=(base+GOLD*BigInt(n))&M64;
   N=Math.max(32,Math.min(4096,Math.round(n*Math.min(4,60/Math.max(1,performance.now()-t0)))));
-  const i=new Int32Array(e.memory.buffer,e.resPtr(),k*8),f=new Float32Array(e.memory.buffer,e.resPtr(),k*8),out=[];
-  for(let j=0;j<k;j++){const o=j*8;if(f[o+4]>bar)out.push({seed:BigInt.asIntN(64,(BigInt(i[o+1]>>>0)<<32n)|BigInt(i[o]>>>0)).toString(),x:i[o+2],z:i[o+3],s:f[o+4],shape:f[o+5],bio:f[o+6],w:i[o+7]})}
+  const z=e.resSize()/4,i=new Int32Array(e.memory.buffer,e.resPtr(),k*z),f=new Float32Array(e.memory.buffer,e.resPtr(),k*z),out=[],wi=e.islands(),wl=e.lakes();
+  for(let j=0;j<k;j++){const o=j*z;if(f[o+4]>bar)out.push({seed:BigInt.asIntN(64,(BigInt(i[o+1]>>>0)<<32n)|BigInt(i[o]>>>0)).toString(),x:i[o+2],z:i[o+3],s:f[o+4],shape:f[o+5],bio:f[o+6],w:i[o+7],...(wi+wl>0?{isl:[i[o+8],wi],lak:[i[o+9],wl]}:{})})}
   postMessage({t:'step',n,out,run});ch.port2.postMessage(0)}
  const use=v=>{if(v!==mc){e.setup(v);mc=v}};
  onmessage=async({data:d})=>{try{await ready}catch(x){postMessage({t:'error',m:String(x.message||x)});return}guard(()=>{
-  if(d.t==='go'){use(d.mc);new Uint8Array(e.memory.buffer,e.targetPtr(),6400).set(d.grid);e.setTarget(d.w,d.m,d.sz);N=256;seen=d.seen;many=d.many; // seeds checked by all workers together, roughly
+  if(d.t==='go'){use(d.mc);new Uint8Array(e.memory.buffer,e.targetPtr(),6400).set(d.grid);e.setTarget(d.w,d.m,d.sz,d.aim);N=256;seen=d.seen;many=d.many; // seeds checked by all workers together, roughly
   
    const r=crypto.getRandomValues(new Uint32Array(2));base=(BigInt(r[0])<<32n)|BigInt(r[1]);bar=d.bar;run=d.run;const was=on;on=true;if(!was)ch.port2.postMessage(0)}
   if(d.t==='stop')on=false;if(d.t==='bar'){bar=d.v;seen=d.seen}
@@ -264,7 +265,7 @@ let pool=[],maps={},run=0,mapper=null,lock=null;const N=256,KEEP=12;let busy=nul
 function spawn(){const u=URL.createObjectURL(new Blob(['const ENGINE="',window.ENGINE,'";(',workerMain.toString(),')()'],{type:'text/javascript'}));
  const w=new Worker(u);w.onmessage=onMsg;w.onerror=()=>fail('noStart');return w}
 function fail(...m){stop();say(...m)}
-const mark2=()=>{let h=5381;for(const c of grid)h=Math.imul(h,33)^c;return[h>>>0,$('ver').value,$('width').value,$('reach').value,$('sizes').value,'v2'].join('_')}; // raise v2 when scoring changes, so old and new scores never mix
+const mark2=()=>{let h=5381;for(const c of grid)h=Math.imul(h,33)^c;return[h>>>0,$('ver').value,$('width').value,$('reach').value,$('sizes').value,$('aim').value,'v3'].join('_')}; // raise v3 when scoring changes, so old and new scores never mix
 function canResume(){return results.length>0&&sig===mark2()}
 function goal(){limit=deep?+$('long').value:60}
 const span=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':fmt(Math.round(s/360)/10)+' h';
@@ -290,7 +291,7 @@ function start(){
  picks=null;const go=canResume();searching=true;if(!go){results=[];refGrid=grid.slice();count=0;spent=0;sig=mark2()}
  goal();leg=legN=said=0;tick=performance.now();run++;list();$('bar').hidden=false;$('bar').classList.toggle('open',!limit);$('bar').firstChild.style.width='';$('fresh').hidden=true;
  if(deep)navigator.wakeLock?.request('screen').then(l=>{if(searching)lock=l;else l.release()}).catch(()=>{});
- pool.forEach(w=>w.postMessage({t:'go',mc:+$('ver').value,w:+$('width').value,m:+$('reach').value,sz:+$('sizes').value,seen:count,many:pool.length,grid,run,bar:results.length>=KEEP?results[KEEP-1].s:0}));
+ pool.forEach(w=>w.postMessage({t:'go',mc:+$('ver').value,w:+$('width').value,m:+$('reach').value,sz:+$('sizes').value,aim:+$('aim').value,seen:count,many:pool.length,grid,run,bar:results.length>=KEEP?results[KEEP-1].s:0}));
  $('go').textContent=t(deep?'pause':'stop');$('go').classList.add('on');say('ready')}
 function stop(){searching=false;pool.forEach(w=>w.postMessage({t:'stop'}));$('go').classList.remove('on');$('bar').hidden=true;lock?.release().catch(()=>{});lock=null;ui();save()}
 $('go').onclick=()=>{if(searching){stop();say(deep?'paused':'stopped',()=>fmt(count),()=>span(spent))}else start()};
@@ -303,7 +304,7 @@ function list(){
  if(!picks)shown=results.slice();$('save').hidden=!shown.length||!!picks;
  const open=new Set([...$('list').querySelectorAll('details[open]')].map(d=>d.dataset.d));
  $('none').hidden=shown.length>0;
- $('list').innerHTML=shown.map(r=>`<article><canvas width="${N}" height="${N}" data-k="${key(r)}" role="img" aria-label="${t('mapOf')} ${r.seed}"></canvas><button class="pick" data-p="${key(r)}" aria-label="${t('pickOne')} ${r.seed}"></button><div class="num">${r.seed}</div><p>${t('shape')} ${pc(r.shape)}${r.bio>=0?` · ${t('bio')} ${pc(r.bio)}`:''}${r.sz?`<br>${t('wide',round100(r.w))}`:''}</p><div class="acts"><button data-copy="${r.seed}">${t('copy')}</button></div><details data-d="${r.seed}"${open.has(r.seed)?' open':''}><summary>${t('details')}</summary><p>${t('centre',fmt(r.x),fmt(r.z))}</p><div class="acts"><button data-copy="/tp @s ${r.x} 150 ${r.z}">${t('tp')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.chunkbase.com/apps/seed-map#seed=${r.seed}&dimension=overworld&x=${r.x}&z=${r.z}">Chunkbase</a></div></details></article>`).join('');
+ $('list').innerHTML=shown.map(r=>`<article><canvas width="${N}" height="${N}" data-k="${key(r)}" role="img" aria-label="${t('mapOf')} ${r.seed}"></canvas><button class="pick" data-p="${key(r)}" aria-label="${t('pickOne')} ${r.seed}"></button><div class="num">${r.seed}</div><p>${['isl','lak'].filter(k=>r[k]?.[1]>0).map(k=>t(k,+r[k][0],+r[k][1])).join(' · ')}${r.isl?.[1]>0||r.lak?.[1]>0?'<br>':''}${t('shape')} ${pc(r.shape)}${r.bio>=0?` · ${t('bio')} ${pc(r.bio)}`:''}${r.sz?`<br>${t('wide',round100(r.w))}`:''}</p><div class="acts"><button data-copy="${r.seed}">${t('copy')}</button></div><details data-d="${r.seed}"${open.has(r.seed)?' open':''}><summary>${t('details')}</summary><p>${t('centre',fmt(r.x),fmt(r.z))}</p><div class="acts"><button data-copy="/tp @s ${r.x} 150 ${r.z}">${t('tp')}</button><a class="btn" target="_blank" rel="noopener" href="https://www.chunkbase.com/apps/seed-map#seed=${r.seed}&dimension=overworld&x=${r.x}&z=${r.z}">Chunkbase</a></div></details></article>`).join('');
  const live=new Set(shown.map(key));for(const k in maps)if(!live.has(k))delete maps[k];
  Object.keys(maps).forEach(drawMap);nextMap();showPicks()}
 // results change fast early on, so only ever ask for one map, the best one still missing
@@ -353,17 +354,17 @@ $('pickgo').onclick=async()=>{const rs=picks.map(k=>shown.find(r=>key(r)===k)).f
   if(!sent){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
   making=false;endPick()}catch{making=false;showPicks('saveFail')}};
 
-$('width').value='4096';$('reach').value='2';$('sizes').value='2';
+$('width').value='4096';$('reach').value='2';$('sizes').value='2';$('aim').value='2';
 let old=null;try{old=JSON.parse(localStorage.getItem('draw-a-seed'))}catch{}
 if(old?.g?.length===G*G){if(!old.dz)old.z=2; // saved before half to double became the default
- grid=unpack(old.g);refGrid=old.rg?.length===G*G?unpack(old.rg):grid.slice();$('withdraw').checked=old.wd===true;for(const[i,k]of[['ver','v'],['width','w'],['reach','r'],['sizes','z']]){$(i).value=old[k]??0;if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
+ grid=unpack(old.g);refGrid=old.rg?.length===G*G?unpack(old.rg):grid.slice();$('withdraw').checked=old.wd===true;for(const[i,k]of[['ver','v'],['width','w'],['reach','r'],['sizes','z'],['aim','a']]){$(i).value=old[k]??(i==='aim'?2:0);if($(i).selectedIndex<0)$(i).selectedIndex=0}size=+old.size>=1&&+old.size<=30?+old.size:8;$('size').value=size;deep=old.deep===true;if(old.long!=null)$('long').value=old.long;if($('long').selectedIndex<0)$('long').selectedIndex=0;sig=String(old.sig||'');count=+old.count||0;spent=+old.spent||0;
  results=(Array.isArray(old.results)?old.results:[]).filter(r=>/^-?\d+$/.test(r.seed)&&[r.x,r.z,r.w,r.mc,r.s,r.shape,r.bio].every(Number.isFinite))}else preset('island');
 // ---- language --------------------------------------------------------------
 function words(){document.documentElement.lang=lang;document.title=t('tab');
  for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);
  for(const b of $('lang').children)b.setAttribute('aria-pressed',b.dataset.l===lang);
  for(const b of $('brushes').children)b.lastChild.textContent=t('biomes')[b.dataset.b];
- for(const[i,k]of[['preset','presets'],['long','longs'],['reach','reaches']])[...$(i).options].forEach((o,n)=>o.textContent=t(k)[n]);
+ for(const[i,k]of[['preset','presets'],['long','longs'],['reach','reaches'],['aim','aims']])[...$(i).options].forEach((o,n)=>o.textContent=t(k)[n]);
  [...$('ver').options].forEach((o,n)=>{const[a,w,b]=V[n];o.textContent=w?`${a} ${t(w)} ${b}`:a});
  [...$('width').options].forEach((o,n)=>o.textContent=fmt(WIDTHS[n])+' '+t('blocks'));
  $('draw').setAttribute('aria-label',t('canvas'));$('brushes').setAttribute('aria-label',t('brush'));$('mode').setAttribute('aria-label',t('mode'));
